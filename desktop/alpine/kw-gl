@@ -1,0 +1,6 @@
+#!/bin/sh
+export LD_LIBRARY_PATH="/usr/lib/kw/virgl${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export GBM_BACKENDS_PATH="/usr/lib/kw/virgl/gbm"
+export GALLIUM_DRIVER=virpipe LIBGL_ALWAYS_SOFTWARE=1 LIBGL_KOPPER_DISABLE=1
+export EGL_PLATFORM="${EGL_PLATFORM:-surfaceless}"
+exec "$@"

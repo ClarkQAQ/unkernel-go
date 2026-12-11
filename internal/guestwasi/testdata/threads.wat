@@ -1,0 +1,12 @@
+(module
+  (import "env" "memory" (memory 1 2 shared))
+  (import "wasi" "thread-spawn" (func $spawn (param i32) (result i32)))
+  (import "wasi_snapshot_preview1" "proc_exit" (func $exit (param i32)))
+  (export "memory" (memory 0))
+  (func (export "_start")
+    (drop (call $spawn (i32.const 41)))
+    (drop (memory.atomic.wait32 (i32.const 0) (i32.const 0) (i64.const -1)))
+    (call $exit (i32.atomic.load (i32.const 0))))
+  (func (export "wasi_thread_start") (param $tid i32) (param $arg i32)
+    (i32.atomic.store (i32.const 0) (i32.add (local.get $arg) (i32.const 1)))
+    (drop (memory.atomic.notify (i32.const 0) (i32.const 1)))))
