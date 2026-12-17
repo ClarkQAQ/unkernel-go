@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -43,6 +44,11 @@ type job struct {
 
 // New opens a native graphics context and initializes the pinned virglrenderer.
 func New(ctx context.Context, source assets.Source) (*Renderer, error) {
+	return NewWithCache(ctx, source, "")
+}
+
+// NewWithCache shares compiled VirGL code across boots, keeping each GL context private.
+func NewWithCache(ctx context.Context, source assets.Source, cacheDir string) (*Renderer, error) {
 	wasm, err := source.Read()
 	if err != nil {
 		return nil, fmt.Errorf("load virgl renderer: %w", err)
@@ -71,7 +77,17 @@ func New(ctx context.Context, source assets.Source) (*Renderer, error) {
 			ready <- e
 			return
 		}
-		wr := wazero.NewRuntime(context.Background())
+		config := wazero.NewRuntimeConfig()
+		if cacheDir != "" {
+			cache, err := wazero.NewCompilationCacheWithDir(filepath.Join(cacheDir, runtime.Version()))
+			if err != nil {
+				ready <- err
+				return
+			}
+			defer cache.Close(context.Background())
+			config = config.WithCompilationCache(cache)
+		}
+		wr := wazero.NewRuntimeWithConfig(context.Background(), config)
 		defer wr.Close(context.Background())
 		s, e := initialize(ctx, wr, g, wasm)
 		ready <- e

@@ -1,12 +1,14 @@
-// Run from the checkout with a locally installed, matching upstream Node SDK.
+// Compare with the upstream Node SDK or another build of the Go worker.
 import { createHash } from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
 import {
+  createReadStream,
   mkdtempSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
   truncateSync,
 } from "node:fs";
@@ -16,10 +18,25 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createInterface } from "node:readline";
+import { cpuSpeedup, browserTimings, median } from "./statistics.mjs";
 
 const file = fileURLToPath(import.meta.url);
 const root = path.resolve(path.dirname(file), "../..");
 const args = process.argv.slice(2);
+const nodeArch = process.arch === "x64" ? "amd64" : process.arch;
+
+function hostArch() {
+  if (process.platform === "darwin" &&
+      execFileSync("/usr/sbin/sysctl", ["-in", "hw.optional.arm64"], { encoding: "utf8" }).trim() === "1")
+    return "arm64";
+  const machine = os.machine();
+  return { x86_64: "amd64", aarch64: "arm64" }[machine] ?? machine;
+}
+
+function goVersionOf(executable) {
+  return execFileSync(executable, ["--version"], { encoding: "utf8" }).trim();
+}
+
 const cpuJobs = [
   {
     name: "fork",
@@ -43,10 +60,11 @@ const cpuJobs = [
 async function nodeWorker(sdk) {
   const { createKernel } = await import(pathToFileURL(path.resolve(sdk)));
   const workloads = JSON.parse(readFileSync(0, "utf8"));
+  const browser = process.env.BENCH_BROWSER;
   const vm = await createKernel({
     kernel: path.join(process.env.BENCH_ASSETS_DIR, "unkernel.wasm"),
-    distro: path.join(process.env.BENCH_ASSETS_DIR, "alpine.erofs"),
-    memoryMiB: 256,
+    distro: path.join(process.env.BENCH_ASSETS_DIR, browser ? "window.erofs" : "alpine.erofs"),
+    memoryMiB: browser ? 2048 : 256,
     cpus: 1,
     ...(process.env.BENCH_DISK
       ? {
@@ -56,8 +74,9 @@ async function nodeWorker(sdk) {
       : {}),
   });
   const run = async (script) => {
-    const r = await vm.exec("/bin/sh", ["-c", script], { user: "root" });
-    if (r.exitCode !== 0) throw Error(`guest exit ${r.exitCode}: ${r.stderr}`);
+    const r = await vm.exec("/bin/sh", ["-c", script], { user: browser ? "user" : "root" });
+    if (r.exitCode !== 0)
+      throw Error(`guest exit ${r.exitCode}: ${browser ? r.stdout : ""}\n${r.stderr}`);
     return r.stdout.trim();
   };
   try {
@@ -68,7 +87,8 @@ async function nodeWorker(sdk) {
     for (const w of workloads) {
       const start = performance.now();
       const actual = await run(w.script);
-      if (actual !== w.want)
+      if (w.name === browser) values.events = actual;
+      else if (actual !== w.want)
         throw Error(`${w.name}: got ${actual}, expected ${w.want}`);
       values[w.name] = performance.now() - start;
     }
@@ -104,30 +124,63 @@ async function measure(program, argv, env, workloads) {
   }
   await done;
   if (!boot || !values) throw Error(`incomplete sample from ${program}`);
+  if (values.jitFailed) throw Error(`${program} JIT compilation failed`);
+  if (env.BENCH_BROWSER && workloads.length > 0) {
+    Object.assign(values, browserTimings(values.events));
+    delete values.events;
+  }
   return { boot, ...values };
+}
+
+async function sha256(filename) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(filename, { highWaterMark: 1 << 20 }))
+    hash.update(chunk);
+  return hash.digest("hex");
 }
 
 async function compare() {
   const value = (key, fallback) =>
     args.includes(key) ? args[args.indexOf(key) + 1] : fallback;
   const sdk = value("--sdk"),
+    baseline = value("--baseline"),
+    baselineDir = value("--baseline-assets-dir"),
+    target = args.includes("--target-speedup")
+      ? Number(value("--target-speedup"))
+      : undefined,
     rounds = Number(value("--rounds", 5));
-  if (!sdk || !Number.isSafeInteger(rounds) || rounds < 1)
+  const io = args.includes("--io");
+  const browsers = ["chromium", "firefox"].filter((name) => args.includes("--" + name));
+  const [browser] = browsers;
+  if (
+    Boolean(sdk) === Boolean(baseline) ||
+    !Number.isSafeInteger(rounds) || rounds < 1 ||
+    (args.includes("--baseline-assets-dir") && (!baseline || !baselineDir)) ||
+    browsers.length > 1 || (io && browser) ||
+    (target !== undefined && (io || browser || !Number.isFinite(target) || target <= 0))
+  )
     throw Error(
-      "usage: node tools/perf/compare.mjs --sdk /path/to/unkernel/dist/node.mjs [--assets-dir PATH] [--rounds 5] [--worker PATH] [--io] [--precompiled] [--check]",
+      "usage: node tools/perf/compare.mjs (--sdk /path/to/unkernel/dist/node.mjs | --baseline PATH [--baseline-assets-dir PATH]) [--assets-dir PATH] [--rounds 5] [--worker PATH] [--io | --chromium | --firefox | --target-speedup NUMBER] [--precompiled] [--check]",
     );
-  const upstream = JSON.parse(
-    readFileSync(path.resolve(path.dirname(sdk), "../package.json"), "utf8"),
-  ).version;
-  if (upstream !== "0.3.0-261208-e33fa0c")
+  const reference = baseline ? "baseline" : "node";
+  const upstream =
+    sdk && JSON.parse(
+      readFileSync(path.resolve(path.dirname(sdk), "../package.json"), "utf8"),
+    ).version;
+  if (sdk && upstream !== "0.3.0-261208-e33fa0c")
     throw Error("expected SDK 0.3.0-261208-e33fa0c");
-  const sha256 = (f) =>
-    createHash("sha256").update(readFileSync(f)).digest("hex");
-  const assetsDir = path.resolve(value("--assets-dir", path.join(root, "dist/assets")));
-  const alpineImage = path.join(assetsDir, "alpine.erofs");
-  const kernel = sha256(path.join(assetsDir, "unkernel.wasm"));
-  const alpine = sha256(alpineImage);
-  if (kernel !== sha256(path.join(path.dirname(sdk), "unkernel.wasm")))
+  const assetsDir = path.resolve(
+    value("--assets-dir", path.join(root, "dist/assets")),
+  );
+  const image = browser ? "window.erofs" : "alpine.erofs";
+  const alpineImage = path.join(assetsDir, image);
+  const kernel = await sha256(path.join(assetsDir, "unkernel.wasm"));
+  const alpine = await sha256(alpineImage);
+  const baselineAssets = path.resolve(baselineDir ?? assetsDir);
+  const baselineKernel = baseline && await sha256(path.join(baselineAssets, "unkernel.wasm"));
+  if (baselineDir && alpine !== await sha256(path.join(baselineAssets, image)))
+    throw Error("the workers must use the same Alpine image");
+  if (sdk && kernel !== await sha256(path.join(path.dirname(sdk), "unkernel.wasm")))
     throw Error("the two SDKs have different kernels");
   const tmp = mkdtempSync(path.join(os.tmpdir(), "unkernel-perf-"));
   const worker = value("--worker");
@@ -137,10 +190,15 @@ async function compare() {
   const results = [];
   let jobs = cpuJobs,
     server;
-  const io = args.includes("--io");
   const precompiled = args.includes("--precompiled");
   let release = [];
-  let goVersion;
+  let goVersion, arch, workers, workerArch;
+  if (browser) {
+    const page = readFileSync(path.join(root, "cmd/unkernel-window/testdata/browser.html"), "utf8");
+    const script = readFileSync(path.join(root, "tools/perf/browser.sh"), "utf8")
+      .replace("<!-- browser.html -->", () => page);
+    jobs = [{ name: browser, script: `export BROWSER=${browser}\n${script}` }];
+  }
   if (io) {
     const bulk = Buffer.alloc(1024 * 1024, 0x5a);
     server = createServer((req, res) => {
@@ -194,10 +252,13 @@ async function compare() {
     if (!worker)
       execFileSync("go", ["build", "-o", go, "./tools/perf"], {
         cwd: root,
-        env: { ...process.env, CGO_ENABLED: "0" },
+        env: { ...process.env, CGO_ENABLED: "0", GOWORK: "off" },
         stdio: "inherit",
       });
-    goVersion = execFileSync(go, ["--version"], { encoding: "utf8" }).trim();
+    workers = { go: await sha256(go), [reference]: await sha256(baseline || sdk) };
+    goVersion = goVersionOf(go);
+    arch = goVersion.split("/").at(-1);
+    workerArch = { go: arch, [reference]: baseline ? goVersionOf(baseline).split("/").at(-1) : nodeArch };
     if (precompiled) {
       const dir = path.join(tmp, "release");
       execFileSync(
@@ -205,7 +266,7 @@ async function compare() {
         ["run", "./cmd/unkernel-precompile", "-boot", "-cache", dir, "--assets-dir", assetsDir],
         {
           cwd: root,
-          env: { ...process.env, CGO_ENABLED: "0" },
+          env: { ...process.env, GOARCH: arch, CGO_ENABLED: "0", GOWORK: "off" },
         },
       );
       for (const entry of readdirSync(dir, {
@@ -223,12 +284,19 @@ async function compare() {
       }
       if (!release.length) throw Error("empty release cache");
     }
-    for (let round = 1; round <= rounds; round++) {
+    // Preheat both workers with the full workload before measuring paired runs.
+    for (let round = baseline ? 0 : 1; round <= rounds; round++) {
       for (const state of ["cold", "warm"]) {
-        for (const host of round % 2 ? ["go", "node"] : ["node", "go"]) {
-          const cache = path.join(tmp, host + "-" + round);
+        for (const host of round % 2 ? ["go", reference] : [reference, "go"]) {
+          const cache = path.join(
+            tmp,
+            baseline && state === "warm" ? host : host + "-" + round,
+          );
           const script = state === "cold" ? [] : jobs;
-          const extra = { BENCH_ASSETS_DIR: assetsDir };
+          const extra = {
+            BENCH_ASSETS_DIR: host === "baseline" ? baselineAssets : assetsDir,
+            BENCH_BROWSER: browser ?? "",
+          };
           if (io) {
             const disk = path.join(
               tmp,
@@ -249,8 +317,13 @@ async function compare() {
             install = performance.now() - started;
           }
           const result =
-            host === "go"
-              ? await measure(go, [], { BENCH_CACHE: cache, ...extra }, script)
+            host !== "node"
+              ? await measure(
+                  host === "go" ? go : path.resolve(baseline),
+                  [],
+                  { BENCH_CACHE: cache, ...extra },
+                  script,
+                )
               : await measure(
                   process.execPath,
                   [file, "--node-worker", path.resolve(sdk)],
@@ -270,7 +343,18 @@ async function compare() {
             result.install = install;
             result.installAndBoot = install + result.boot;
           }
-          results.push({ round, state, host, ...result });
+          if (baseline) {
+            const entries = readdirSync(cache, {
+              recursive: true,
+              withFileTypes: true,
+            }).filter((entry) => entry.isFile());
+            result.cacheFiles = entries.length;
+            result.cacheBytes = entries.reduce(
+              (total, f) => total + statSync(path.join(f.parentPath, f.name)).size,
+              0,
+            );
+          }
+          if (round) results.push({ round, state, host, ...result });
         }
       }
     }
@@ -278,18 +362,14 @@ async function compare() {
     if (server) server.close();
     rmSync(tmp, { recursive: true, force: true });
   }
-  const median = (a) => {
-    a.sort((l, r) => l - r);
-    return (
-      (a[Math.floor((a.length - 1) / 2)] + a[Math.floor(a.length / 2)]) / 2
-    );
-  };
   const ratios = {};
   for (const [state, metric] of [
     ["cold", "boot"],
     ...(precompiled ? [["cold", "installAndBoot"]] : []),
     ["warm", "boot"],
     ...jobs.map((j) => ["warm", j.name]),
+    ...(browser ? ["mapped", "ready", "click", "scroll", "clickCommand", "scrollCommand",
+      "clickFrame", "scrollFrame"].map((k) => ["warm", k]) : []),
   ]) {
     const ms = (host) =>
       median(
@@ -298,13 +378,24 @@ async function compare() {
           .map((r) => r[metric]),
       );
     const goMs = ms("go"),
-      nodeMs = ms("node");
-    ratios[state + "." + metric] = { goMs, nodeMs, ratio: goMs / nodeMs };
+      referenceMs = ms(reference);
+    ratios[state + "." + metric] = {
+      goMs,
+      [reference + "Ms"]: referenceMs,
+      ratio: referenceMs ? goMs / referenceMs : null,
+    };
   }
+  const speedup = io || browser ? undefined : cpuSpeedup(results, reference, cpuJobs.map(j => j.name));
+  if (target !== undefined) {
+    speedup.target = target;
+    speedup.met = speedup.geomean >= target;
+    if (!speedup.met) process.exitCode = 1;
+  }
+  const host = hostArch();
   console.log(
     JSON.stringify(
       {
-        suite: io ? "io" : "cpu",
+        suite: browser ?? (io ? "io" : "cpu"),
         ...(precompiled
           ? {
               releaseCache: release.map((f) => ({
@@ -315,18 +406,27 @@ async function compare() {
             }
           : {}),
         upstream,
+        workers,
         kernel,
-        alpine,
+        baselineKernel,
+        ...(browser ? {
+          window: alpine,
+          script: createHash("sha256").update(jobs[0].script).digest("hex"),
+        } : { alpine }),
         platform: process.platform,
-        arch: process.arch,
+        arch,
+        hostArch: host,
+        workerArch,
+        rosetta: process.platform === "darwin" && host === "arm64" && arch === "amd64",
         cpu: os.cpus()[0].model,
         node: process.version,
         go: goVersion,
         rounds,
-        memoryMiB: 256,
+        memoryMiB: browser ? 2048 : 256,
         cpus: 1,
         results,
         medians: ratios,
+        speedup,
       },
       null,
       2,
@@ -334,7 +434,7 @@ async function compare() {
   );
   if (
     args.includes("--check") &&
-    Object.values(ratios).some((s) => s.ratio > 1)
+    Object.values(ratios).some((s) => s.goMs > s[reference + "Ms"])
   )
     process.exitCode = 1;
 }

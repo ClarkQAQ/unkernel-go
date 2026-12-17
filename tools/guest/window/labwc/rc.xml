@@ -1,0 +1,12 @@
+<labwc_config>
+  <theme>
+    <cornerRadius>8</cornerRadius>
+    <font name="sans" size="10" />
+  </theme>
+  <keyboard>
+    <default />
+    <keybind key="W-Return">
+      <action name="Execute" command="window-launch foot new" />
+    </keybind>
+  </keyboard>
+</labwc_config>

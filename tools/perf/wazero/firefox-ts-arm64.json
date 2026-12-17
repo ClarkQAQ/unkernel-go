@@ -1,0 +1,334 @@
+{
+  "suite": "firefox",
+  "upstream": "0.3.0-261208-e33fa0c",
+  "workers": {
+    "go": "cdfc07e807a2811c13d85ee9d42151f1cc29a46af4b7badfedf3ea25791711df",
+    "node": "d4e94f2e9900abb4d674d311e35bba963ff1beb0eb75d364b052ef12b09353f1"
+  },
+  "kernel": "d22b3b9da315ac1ac3f4553eb3df3b9f3387d5ca4d62182189722f44e3f1085e",
+  "window": "a7ac478efe9fd8af3549bb643384477da78f8ac3f87d7cfa213fb035f59fb37e",
+  "script": "c4e17bb703d59d269dd4c07f64f5b42eca904c358f1504e24b5bd88462e08fb1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "hostArch": "arm64",
+  "workerArch": {
+    "go": "arm64",
+    "node": "arm64"
+  },
+  "rosetta": false,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.13.0",
+  "go": "go version go1.27.3 darwin/arm64",
+  "rounds": 5,
+  "memoryMiB": 2048,
+  "cpus": 1,
+  "results": [
+    {
+      "round": 1,
+      "state": "cold",
+      "host": "go",
+      "boot": 265.98137499999996,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 1,
+      "state": "cold",
+      "host": "node",
+      "boot": 250.38187500000004,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 1,
+      "state": "warm",
+      "host": "go",
+      "boot": 90.66416700000002,
+      "firefox": 37189.058625,
+      "jitCompiled": 2732,
+      "jitFailed": 0,
+      "mapped": 26030,
+      "ready": 32280,
+      "click": 1580,
+      "scroll": 850,
+      "clickCommand": 40,
+      "scrollCommand": 30,
+      "clickFrame": 12,
+      "scrollFrame": 29
+    },
+    {
+      "round": 1,
+      "state": "warm",
+      "host": "node",
+      "boot": 228.17954199999804,
+      "firefox": 38146.117542,
+      "jitCompiled": 2833,
+      "jitFailed": 0,
+      "mapped": 25860,
+      "ready": 31510,
+      "click": 2580,
+      "scroll": 1060,
+      "clickCommand": 40,
+      "scrollCommand": 20,
+      "clickFrame": 1087,
+      "scrollFrame": 19
+    },
+    {
+      "round": 2,
+      "state": "cold",
+      "host": "node",
+      "boot": 256.9525419999991,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "cold",
+      "host": "go",
+      "boot": 269.697542000009,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "warm",
+      "host": "node",
+      "boot": 259.40495899999223,
+      "firefox": 37259.61925,
+      "jitCompiled": 2834,
+      "jitFailed": 0,
+      "mapped": 26000,
+      "ready": 31400,
+      "click": 2310,
+      "scroll": 610,
+      "clickCommand": 40,
+      "scrollCommand": 10,
+      "clickFrame": 468,
+      "scrollFrame": 22
+    },
+    {
+      "round": 2,
+      "state": "warm",
+      "host": "go",
+      "boot": 91.61408299999312,
+      "firefox": 36978.97725,
+      "jitCompiled": 2866,
+      "jitFailed": 0,
+      "mapped": 25890,
+      "ready": 31960,
+      "click": 1620,
+      "scroll": 1050,
+      "clickCommand": 40,
+      "scrollCommand": 60,
+      "clickFrame": 598,
+      "scrollFrame": 17
+    },
+    {
+      "round": 3,
+      "state": "cold",
+      "host": "go",
+      "boot": 302.8196250000037,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 3,
+      "state": "cold",
+      "host": "node",
+      "boot": 268.25733300001593,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 3,
+      "state": "warm",
+      "host": "go",
+      "boot": 92.29554200000712,
+      "firefox": 35796.707417,
+      "jitCompiled": 2735,
+      "jitFailed": 0,
+      "mapped": 24990,
+      "ready": 31240,
+      "click": 1560,
+      "scroll": 660,
+      "clickCommand": 20,
+      "scrollCommand": 20,
+      "clickFrame": 22,
+      "scrollFrame": 26
+    },
+    {
+      "round": 3,
+      "state": "warm",
+      "host": "node",
+      "boot": 228.34400000001187,
+      "firefox": 36962.927583,
+      "jitCompiled": 2894,
+      "jitFailed": 0,
+      "mapped": 25120,
+      "ready": 31460,
+      "click": 1920,
+      "scroll": 880,
+      "clickCommand": 30,
+      "scrollCommand": 30,
+      "clickFrame": 655,
+      "scrollFrame": 11
+    },
+    {
+      "round": 4,
+      "state": "cold",
+      "host": "node",
+      "boot": 262.56025000000955,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "cold",
+      "host": "go",
+      "boot": 292.30058400001144,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "warm",
+      "host": "node",
+      "boot": 242.19249999997555,
+      "firefox": 39393.731,
+      "jitCompiled": 2930,
+      "jitFailed": 0,
+      "mapped": 26850,
+      "ready": 32870,
+      "click": 2140,
+      "scroll": 740,
+      "clickCommand": 30,
+      "scrollCommand": 30,
+      "clickFrame": 22,
+      "scrollFrame": 30
+    },
+    {
+      "round": 4,
+      "state": "warm",
+      "host": "go",
+      "boot": 124.94199999998091,
+      "firefox": 36869.348541,
+      "jitCompiled": 2899,
+      "jitFailed": 0,
+      "mapped": 24570,
+      "ready": 31230,
+      "click": 1690,
+      "scroll": 1220,
+      "clickCommand": 40,
+      "scrollCommand": 30,
+      "clickFrame": 730,
+      "scrollFrame": 26
+    },
+    {
+      "round": 5,
+      "state": "cold",
+      "host": "go",
+      "boot": 294.03404100000625,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 5,
+      "state": "cold",
+      "host": "node",
+      "boot": 261.63141599996015,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 5,
+      "state": "warm",
+      "host": "go",
+      "boot": 96.15816699998686,
+      "firefox": 38420.796125,
+      "jitCompiled": 2671,
+      "jitFailed": 0,
+      "mapped": 26200,
+      "ready": 31690,
+      "click": 1890,
+      "scroll": 1310,
+      "clickCommand": 50,
+      "scrollCommand": 40,
+      "clickFrame": 29,
+      "scrollFrame": 6
+    },
+    {
+      "round": 5,
+      "state": "warm",
+      "host": "node",
+      "boot": 259.507249999966,
+      "firefox": 36833.989166,
+      "jitCompiled": 2896,
+      "jitFailed": 0,
+      "mapped": 24970,
+      "ready": 31130,
+      "click": 1610,
+      "scroll": 1120,
+      "clickCommand": 30,
+      "scrollCommand": 40,
+      "clickFrame": 391,
+      "scrollFrame": 29
+    }
+  ],
+  "medians": {
+    "cold.boot": {
+      "goMs": 292.30058400001144,
+      "nodeMs": 261.63141599996015,
+      "ratio": 1.117222803243384
+    },
+    "warm.boot": {
+      "goMs": 92.29554200000712,
+      "nodeMs": 242.19249999997555,
+      "ratio": 0.38108340266530316
+    },
+    "warm.firefox": {
+      "goMs": 36978.97725,
+      "nodeMs": 37259.61925,
+      "ratio": 0.992467931620101
+    },
+    "warm.mapped": {
+      "goMs": 25890,
+      "nodeMs": 25860,
+      "ratio": 1.0011600928074247
+    },
+    "warm.ready": {
+      "goMs": 31690,
+      "nodeMs": 31460,
+      "ratio": 1.0073108709472345
+    },
+    "warm.click": {
+      "goMs": 1620,
+      "nodeMs": 2140,
+      "ratio": 0.7570093457943925
+    },
+    "warm.scroll": {
+      "goMs": 1050,
+      "nodeMs": 880,
+      "ratio": 1.1931818181818181
+    },
+    "warm.clickCommand": {
+      "goMs": 40,
+      "nodeMs": 30,
+      "ratio": 1.3333333333333333
+    },
+    "warm.scrollCommand": {
+      "goMs": 30,
+      "nodeMs": 30,
+      "ratio": 1
+    },
+    "warm.clickFrame": {
+      "goMs": 29,
+      "nodeMs": 468,
+      "ratio": 0.06196581196581197
+    },
+    "warm.scrollFrame": {
+      "goMs": 26,
+      "nodeMs": 22,
+      "ratio": 1.1818181818181819
+    }
+  }
+}

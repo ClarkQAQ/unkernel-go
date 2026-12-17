@@ -1,0 +1,525 @@
+{
+  "suite": "io",
+  "upstream": "0.3.0-261208-e33fa0c",
+  "workers": {
+    "go": "cdfc07e807a2811c13d85ee9d42151f1cc29a46af4b7badfedf3ea25791711df",
+    "node": "d4e94f2e9900abb4d674d311e35bba963ff1beb0eb75d364b052ef12b09353f1"
+  },
+  "kernel": "d22b3b9da315ac1ac3f4553eb3df3b9f3387d5ca4d62182189722f44e3f1085e",
+  "alpine": "dc82c43f120ba8e0ff9444dc80da489519c8e97fcd9c979b99630e12f297046a",
+  "platform": "darwin",
+  "arch": "arm64",
+  "hostArch": "arm64",
+  "workerArch": {
+    "go": "arm64",
+    "node": "arm64"
+  },
+  "rosetta": false,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.13.0",
+  "go": "go version go1.27.3 darwin/arm64",
+  "rounds": 11,
+  "memoryMiB": 256,
+  "cpus": 1,
+  "results": [
+    {
+      "round": 1,
+      "state": "cold",
+      "host": "go",
+      "boot": 323.530125,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 1,
+      "state": "cold",
+      "host": "node",
+      "boot": 265.35212500000006,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 1,
+      "state": "warm",
+      "host": "go",
+      "boot": 90.10520799999995,
+      "http16rtt": 19.371333,
+      "http1MiB": 26.756791,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.860125,
+      "read32x4KiB": 21.098125,
+      "write2MiB": 14.201875
+    },
+    {
+      "round": 1,
+      "state": "warm",
+      "host": "node",
+      "boot": 239.01745900000003,
+      "write2MiB": 38.545000000000016,
+      "read2MiB": 8.075541999999984,
+      "read32x4KiB": 26.59495800000002,
+      "http1MiB": 32.59091699999999,
+      "http16rtt": 24.25475,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "cold",
+      "host": "node",
+      "boot": 251.0425839999998,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "cold",
+      "host": "go",
+      "boot": 256.074875,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "warm",
+      "host": "node",
+      "boot": 234.2834580000001,
+      "write2MiB": 11.245957999999973,
+      "read2MiB": 5.392875000000004,
+      "read32x4KiB": 21.63970900000001,
+      "http1MiB": 30.805834000000004,
+      "http16rtt": 20.947332999999986,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "warm",
+      "host": "go",
+      "boot": 85.72879199999988,
+      "http16rtt": 33.456041,
+      "http1MiB": 25.54625,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.403,
+      "read32x4KiB": 19.760625,
+      "write2MiB": 9.222792
+    },
+    {
+      "round": 3,
+      "state": "cold",
+      "host": "go",
+      "boot": 285.1287910000001,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 3,
+      "state": "cold",
+      "host": "node",
+      "boot": 247.54320899999993,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 3,
+      "state": "warm",
+      "host": "go",
+      "boot": 86.85141599999997,
+      "http16rtt": 16.82425,
+      "http1MiB": 22.7675,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.529,
+      "read32x4KiB": 20.047709,
+      "write2MiB": 9.398459
+    },
+    {
+      "round": 3,
+      "state": "warm",
+      "host": "node",
+      "boot": 231.24587499999961,
+      "write2MiB": 11.905791999999991,
+      "read2MiB": 5.157125000000008,
+      "read32x4KiB": 22.215749999999986,
+      "http1MiB": 31.121083,
+      "http16rtt": 22.369917000000015,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "cold",
+      "host": "node",
+      "boot": 238.96295800000007,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "cold",
+      "host": "go",
+      "boot": 257.1103750000002,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "warm",
+      "host": "node",
+      "boot": 238.26804100000027,
+      "write2MiB": 13.190249999999992,
+      "read2MiB": 5.426457999999997,
+      "read32x4KiB": 22.412292000000008,
+      "http1MiB": 31.090041999999983,
+      "http16rtt": 21.290459000000055,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "warm",
+      "host": "go",
+      "boot": 86.3150829999995,
+      "http16rtt": 17.631625,
+      "http1MiB": 23.574625,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.350958,
+      "read32x4KiB": 19.820666,
+      "write2MiB": 8.66575
+    },
+    {
+      "round": 5,
+      "state": "cold",
+      "host": "go",
+      "boot": 265.31624999999985,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 5,
+      "state": "cold",
+      "host": "node",
+      "boot": 245.113875,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 5,
+      "state": "warm",
+      "host": "go",
+      "boot": 87.7294579999998,
+      "http16rtt": 17.358458,
+      "http1MiB": 23.486542,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.363208,
+      "read32x4KiB": 19.903459,
+      "write2MiB": 9.656041
+    },
+    {
+      "round": 5,
+      "state": "warm",
+      "host": "node",
+      "boot": 227.9561249999997,
+      "write2MiB": 12.540707999999995,
+      "read2MiB": 5.418082999999996,
+      "read32x4KiB": 23.487875000000003,
+      "http1MiB": 32.403042,
+      "http16rtt": 20.52324999999999,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "cold",
+      "host": "node",
+      "boot": 244.00366600000052,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "cold",
+      "host": "go",
+      "boot": 270.3010829999994,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "warm",
+      "host": "node",
+      "boot": 243.97454199999993,
+      "write2MiB": 12.395459000000017,
+      "read2MiB": 5.446083000000016,
+      "read32x4KiB": 22.598332999999997,
+      "http1MiB": 31.047207999999983,
+      "http16rtt": 20.145875000000046,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "warm",
+      "host": "go",
+      "boot": 86.24799999999959,
+      "http16rtt": 16.604584,
+      "http1MiB": 22.251042,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.4665,
+      "read32x4KiB": 18.802458,
+      "write2MiB": 8.70375
+    },
+    {
+      "round": 7,
+      "state": "cold",
+      "host": "go",
+      "boot": 289.92512499999975,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 7,
+      "state": "cold",
+      "host": "node",
+      "boot": 252.198625,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 7,
+      "state": "warm",
+      "host": "go",
+      "boot": 89.85658300000068,
+      "http16rtt": 18.296333,
+      "http1MiB": 23.6485,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.58875,
+      "read32x4KiB": 19.663542,
+      "write2MiB": 9.56475
+    },
+    {
+      "round": 7,
+      "state": "warm",
+      "host": "node",
+      "boot": 227.573625,
+      "write2MiB": 13.481040999999976,
+      "read2MiB": 5.607875000000007,
+      "read32x4KiB": 23.89908300000002,
+      "http1MiB": 30.99070900000001,
+      "http16rtt": 19.922792000000015,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 8,
+      "state": "cold",
+      "host": "node",
+      "boot": 239.8000830000001,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 8,
+      "state": "cold",
+      "host": "go",
+      "boot": 267.4618339999997,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 8,
+      "state": "warm",
+      "host": "node",
+      "boot": 234.921875,
+      "write2MiB": 14.640582999999992,
+      "read2MiB": 5.260790999999983,
+      "read32x4KiB": 21.883625000000023,
+      "http1MiB": 30.888875000000013,
+      "http16rtt": 21.030958,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 8,
+      "state": "warm",
+      "host": "go",
+      "boot": 84.08145800000057,
+      "http16rtt": 17.359791,
+      "http1MiB": 22.325375,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.235083,
+      "read32x4KiB": 19.500875,
+      "write2MiB": 10.041208
+    },
+    {
+      "round": 9,
+      "state": "cold",
+      "host": "go",
+      "boot": 262.7785839999997,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 9,
+      "state": "cold",
+      "host": "node",
+      "boot": 247.38379200000054,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 9,
+      "state": "warm",
+      "host": "go",
+      "boot": 86.99683299999924,
+      "http16rtt": 18.062625,
+      "http1MiB": 24.868084,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.163833,
+      "read32x4KiB": 18.986,
+      "write2MiB": 10.485
+    },
+    {
+      "round": 9,
+      "state": "warm",
+      "host": "node",
+      "boot": 231.3171250000014,
+      "write2MiB": 12.716125000000005,
+      "read2MiB": 4.9587080000000014,
+      "read32x4KiB": 20.640041999999994,
+      "http1MiB": 29.38775000000001,
+      "http16rtt": 19.877582999999987,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 10,
+      "state": "cold",
+      "host": "node",
+      "boot": 244.14129200000025,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 10,
+      "state": "cold",
+      "host": "go",
+      "boot": 252.20395800000006,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 10,
+      "state": "warm",
+      "host": "node",
+      "boot": 242.6481249999997,
+      "write2MiB": 13.963124999999991,
+      "read2MiB": 5.316291000000007,
+      "read32x4KiB": 21.814750000000004,
+      "http1MiB": 30.607958000000025,
+      "http16rtt": 20.786333000000013,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    },
+    {
+      "round": 10,
+      "state": "warm",
+      "host": "go",
+      "boot": 84.50770899999952,
+      "http16rtt": 16.383,
+      "http1MiB": 22.052167,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.288,
+      "read32x4KiB": 19.02925,
+      "write2MiB": 19.580167
+    },
+    {
+      "round": 11,
+      "state": "cold",
+      "host": "go",
+      "boot": 261.84966600000007,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 11,
+      "state": "cold",
+      "host": "node",
+      "boot": 253.0710420000014,
+      "jitCompiled": 10,
+      "jitFailed": 0
+    },
+    {
+      "round": 11,
+      "state": "warm",
+      "host": "go",
+      "boot": 86.68791700000111,
+      "http16rtt": 17.914125,
+      "http1MiB": 23.433708,
+      "jitCompiled": 23,
+      "jitFailed": 0,
+      "read2MiB": 3.486708,
+      "read32x4KiB": 19.904375,
+      "write2MiB": 9.988125
+    },
+    {
+      "round": 11,
+      "state": "warm",
+      "host": "node",
+      "boot": 225.200499999999,
+      "write2MiB": 12.561416999999977,
+      "read2MiB": 5.391041999999999,
+      "read32x4KiB": 22.458417000000026,
+      "http1MiB": 31.249792000000014,
+      "http16rtt": 20.655208999999985,
+      "jitCompiled": 23,
+      "jitFailed": 0
+    }
+  ],
+  "medians": {
+    "cold.boot": {
+      "goMs": 265.31624999999985,
+      "nodeMs": 247.38379200000054,
+      "ratio": 1.0724884110435144
+    },
+    "warm.boot": {
+      "goMs": 86.68791700000111,
+      "nodeMs": 234.2834580000001,
+      "ratio": 0.3700129652346222
+    },
+    "warm.write2MiB": {
+      "goMs": 9.656041,
+      "nodeMs": 12.716125000000005,
+      "ratio": 0.7593540485014103
+    },
+    "warm.read2MiB": {
+      "goMs": 3.403,
+      "nodeMs": 5.392875000000004,
+      "ratio": 0.6310177780868271
+    },
+    "warm.read32x4KiB": {
+      "goMs": 19.760625,
+      "nodeMs": 22.412292000000008,
+      "ratio": 0.8816869332239645
+    },
+    "warm.http1MiB": {
+      "goMs": 23.486542,
+      "nodeMs": 31.047207999999983,
+      "ratio": 0.7564783925176142
+    },
+    "warm.http16rtt": {
+      "goMs": 17.631625,
+      "nodeMs": 20.786333000000013,
+      "ratio": 0.8482316241157105
+    }
+  }
+}

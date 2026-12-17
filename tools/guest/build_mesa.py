@@ -23,8 +23,17 @@ APKS = {
     "zlib": ("1.4-r0", "d3e30d012a3445222b0b4a28f1d4d97ce67387f8b48561921111696da174f0de"),
     "zlib-dev": ("1.4-r0", "a74c9e3ca4e52700066c6cfee6a965dc1bc2e5e7896f987625afd9fdb121ada3"),
 }
+WAYLAND_APKS = {
+    "libexpat": ("2.11.0-r0", "cf19455af9c5c9dcd3915294d299f743553855519431bba38577b8c4a23c4373"),
+    "libffi": ("3.8.3-r0", "14553e261afcc113fef929b8bc18daa00b6e3291feec774e8503843068ebe3fd"),
+    "libffi-dev": ("3.8.3-r0", "db79b0fff85b2bbb8b92505a9202657cfccc2be28980eaab77663a31eb162c4b"),
+    "wayland-dev": ("1.25.0-r0", "377fb0243693340689fe2e68e0d17df0f8661fdf3429667c45e75fa574420a24"),
+    "wayland-libs-client": ("1.25.0-r0", "409b4ad8de59d7b69f7c8add50cc76ef0fe3fe8c80e7854d6fe93c6b1dccc005"),
+    "wayland-libs-server": ("1.25.0-r0", "b20cbc6bf63fe3ba02c77a9eca574469afb95aae75e29624d1dd61594787f12d"),
+    "wayland-protocols": ("1.48-r0", "fa7e9e1871e7957468222a23ea78551b6ecb268c135efe78ef594e80cf58b5dd"),
+}
 MESON_ARGS = [
-    "-Dgallium-drivers=virgl", "-Dvulkan-drivers=", "-Dplatforms=", "-Dglx=disabled",
+    "-Dgallium-drivers=virgl", "-Dvulkan-drivers=", "-Dglx=disabled",
     "-Degl=enabled", "-Dgbm=enabled", "-Dgles1=disabled", "-Dgles2=enabled", "-Dopengl=true",
     "-Dllvm=disabled", "-Dshared-llvm=disabled", "-Dexpat=disabled", "-Dxmlconfig=disabled",
     "-Dgallium-va=disabled", "-Dvalgrind=disabled", "-Dzstd=disabled", "-Dbuild-tests=false",
@@ -51,7 +60,19 @@ def extract(archive, dest):
     flags = ["--ignore-zeros"] if archive.suffix == ".apk" else []
     subprocess.run(["tar", *flags, "-xf", archive, "-C", dest], check=True)
 
-def build(work, zig, jobs, fixture_output):
+def wayland_scanner(work, sysroot):
+    # Meson runs this on the build host, with the same version as the guest library.
+    archive = fetch(work, "wayland.tar.xz",
+                    "https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.25.0/downloads/wayland-1.25.0.tar.xz",
+                    "c065f040afdff3177680600f249727e41a1afc22fccf27222f15f5306faa1f03")
+    src = work / "wayland-1.25.0/src"
+    if not src.is_dir():
+        extract(archive, work)
+    subprocess.run(["cc", "-O2", "-DHAVE_STRNDUP", "-iquote", sysroot / "usr/include",
+                    src / "scanner.c", src / "wayland-util.c", "-lexpat", "-o", work / "wayland-scanner"],
+                   check=True)
+
+def build(work, zig, jobs, fixture_output, wayland):
     src, out, install, sysroot = work / f"mesa-{MESA}", work / "build", work / "install", work / "sys"
     archive = fetch(work, "mesa.tar.xz", f"https://archive.mesa3d.org/mesa-{MESA}.tar.xz",
                     "5296b88a0f1e012e2cb9ada150a2bbadf728ca81e5a4fb2ab43c83a4d2158606")
@@ -60,7 +81,8 @@ def build(work, zig, jobs, fixture_output):
             source_stage = Path(tmp)
             extract(archive, source_stage)
             (source_stage / src.name).replace(src)
-    for pkg, (version, digest) in APKS.items():
+    packages = APKS | WAYLAND_APKS if wayland else APKS
+    for pkg, (version, digest) in packages.items():
         extract(fetch(work, pkg + ".apk", f"{ALPINE}/{pkg}-{version}.apk", digest), sysroot)
     # Zig 0.15.2 requires a single --version-script argument and ordinary archives.
     wrapper = work / "zig-wrapper.py"
@@ -82,16 +104,19 @@ os.execv(zig,[zig,tool,*args])
                     [("c","cc",target),("cpp","c++",target),("ar","ar",[])])
         + f"\npkg-config = {shutil.which('pkg-config')!r}\n"
         + f"[properties]\nneeds_exe_wrapper = true\nsys_root = '{sysroot}'\n"
-        + f"pkg_config_libdir = '{sysroot}/usr/lib/pkgconfig'\n"
+        + f"pkg_config_libdir = ['{sysroot}/usr/lib/pkgconfig', '{sysroot}/usr/share/pkgconfig']\n"
         + "[built-in options]\nc_link_args = ['-s','-Wl,--build-id=sha1']\ncpp_link_args = ['-s','-Wl,--build-id=sha1']\n"
         + "[host_machine]\ncpu_family = 'aarch64'\ncpu = 'aarch64'\nsystem = 'linux'\nendian = 'little'\n"
     )
     env = {**os.environ, "SOURCE_DATE_EPOCH": "0"}
+    if wayland:
+        wayland_scanner(work, sysroot)
+        env["PATH"] = str(work) + os.pathsep + env["PATH"]
     setup = ["meson", "setup"]
     if (out / "meson-private/coredata.dat").is_file():
         setup.append("--reconfigure")
     subprocess.run([*setup,out,src,"--cross-file",config,"--prefix=/usr","--libdir=lib",
-                    "--buildtype=release",*MESON_ARGS], env=env, check=True)
+                    "--buildtype=release",*MESON_ARGS, "-Dplatforms=wayland" if wayland else "-Dplatforms="], env=env, check=True)
     subprocess.run(["ninja","-C",out,f"-j{jobs}"], env=env, check=True)
     subprocess.run(["meson","install","-C",out,"--destdir",install], env=env, check=True)
     if fixture_output:
@@ -152,6 +177,7 @@ if __name__ == "__main__":
     ap.add_argument("workdir", type=Path)
     ap.add_argument("--zig", default="zig")
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument("--wayland", action="store_true", help="include the Wayland EGL platform")
     ap.add_argument("--fixture", type=Path)
     ap.add_argument("-j", type=int, default=8)
     opt=ap.parse_args()
@@ -161,4 +187,4 @@ if __name__ == "__main__":
     if not zig or subprocess.check_output([zig, "version"], text=True).strip() != "0.15.2":
         raise SystemExit("building Mesa requires Zig 0.15.2")
     zig = str(Path(zig).resolve())
-    pack(work, *build(work, zig, opt.j, opt.fixture), opt.output)
+    pack(work, *build(work, zig, opt.j, opt.fixture, opt.wayland), opt.output)

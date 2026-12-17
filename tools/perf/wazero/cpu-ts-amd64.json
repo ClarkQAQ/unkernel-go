@@ -1,0 +1,907 @@
+{
+  "suite": "cpu",
+  "upstream": "0.3.0-261208-e33fa0c",
+  "workers": {
+    "go": "a056054d127743b76bc0a7f286ad350067e21b1c6648e444eb62bdc4ee642fe5",
+    "node": "d4e94f2e9900abb4d674d311e35bba963ff1beb0eb75d364b052ef12b09353f1"
+  },
+  "kernel": "d22b3b9da315ac1ac3f4553eb3df3b9f3387d5ca4d62182189722f44e3f1085e",
+  "alpine": "dc82c43f120ba8e0ff9444dc80da489519c8e97fcd9c979b99630e12f297046a",
+  "platform": "darwin",
+  "arch": "amd64",
+  "hostArch": "arm64",
+  "workerArch": {
+    "go": "amd64",
+    "node": "amd64"
+  },
+  "rosetta": true,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.13.0",
+  "go": "go version go1.27.3 darwin/amd64",
+  "rounds": 21,
+  "memoryMiB": 256,
+  "cpus": 1,
+  "results": [
+    {
+      "round": 1,
+      "state": "cold",
+      "host": "go",
+      "boot": 783.564417,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 1,
+      "state": "cold",
+      "host": "node",
+      "boot": 1329.4175829999997,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 1,
+      "state": "warm",
+      "host": "go",
+      "boot": 483.6256669999998,
+      "apk": 77.27125,
+      "fork": 100.012875,
+      "gzip": 259.409042,
+      "jitCompiled": 158,
+      "jitFailed": 0,
+      "sort": 1210.493
+    },
+    {
+      "round": 1,
+      "state": "warm",
+      "host": "node",
+      "boot": 1277.346834,
+      "fork": 130.32400000000007,
+      "sort": 1399.685917,
+      "gzip": 270.0708749999999,
+      "apk": 108.9614160000001,
+      "jitCompiled": 153,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "cold",
+      "host": "node",
+      "boot": 1267.759000000001,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "cold",
+      "host": "go",
+      "boot": 708.4062080000003,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "warm",
+      "host": "node",
+      "boot": 1154.5205000000005,
+      "fork": 103.09375,
+      "sort": 1237.802583,
+      "gzip": 236.69916600000033,
+      "apk": 64.61508300000014,
+      "jitCompiled": 159,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "warm",
+      "host": "go",
+      "boot": 418.5672080000004,
+      "apk": 68.439833,
+      "fork": 85.483375,
+      "gzip": 228.41775,
+      "jitCompiled": 164,
+      "jitFailed": 0,
+      "sort": 1067.911458
+    },
+    {
+      "round": 3,
+      "state": "cold",
+      "host": "go",
+      "boot": 680.0177079999994,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 3,
+      "state": "cold",
+      "host": "node",
+      "boot": 1195.6880829999973,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 3,
+      "state": "warm",
+      "host": "go",
+      "boot": 421.13524999999936,
+      "apk": 75.021958,
+      "fork": 93.181542,
+      "gzip": 240.090583,
+      "jitCompiled": 162,
+      "jitFailed": 0,
+      "sort": 1087.92225
+    },
+    {
+      "round": 3,
+      "state": "warm",
+      "host": "node",
+      "boot": 1158.7040420000012,
+      "fork": 125.37291699999992,
+      "sort": 1291.9802499999998,
+      "gzip": 235.36587499999996,
+      "apk": 72.33062500000005,
+      "jitCompiled": 161,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "cold",
+      "host": "node",
+      "boot": 1224.1630839999998,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "cold",
+      "host": "go",
+      "boot": 704.9706670000014,
+      "jitCompiled": 7,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "warm",
+      "host": "node",
+      "boot": 1146.5603329999976,
+      "fork": 133.81370800000013,
+      "sort": 1384.1395,
+      "gzip": 242.21829099999968,
+      "apk": 70.87554199999977,
+      "jitCompiled": 163,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "warm",
+      "host": "go",
+      "boot": 430.22550000000047,
+      "apk": 67.102875,
+      "fork": 102.138459,
+      "gzip": 244.78375,
+      "jitCompiled": 162,
+      "jitFailed": 0,
+      "sort": 1171.013208
+    },
+    {
+      "round": 5,
+      "state": "cold",
+      "host": "go",
+      "boot": 698.599000000002,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 5,
+      "state": "cold",
+      "host": "node",
+      "boot": 1164.7773339999985,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 5,
+      "state": "warm",
+      "host": "go",
+      "boot": 424.841124999999,
+      "apk": 85.253042,
+      "fork": 94.305042,
+      "gzip": 256.830834,
+      "jitCompiled": 156,
+      "jitFailed": 0,
+      "sort": 1190.990542
+    },
+    {
+      "round": 5,
+      "state": "warm",
+      "host": "node",
+      "boot": 1197.8356249999997,
+      "fork": 132.89758300000017,
+      "sort": 1359.487,
+      "gzip": 248.26949999999988,
+      "apk": 72.0129579999998,
+      "jitCompiled": 164,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "cold",
+      "host": "node",
+      "boot": 1184.5687499999985,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "cold",
+      "host": "go",
+      "boot": 691.1570829999982,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "warm",
+      "host": "node",
+      "boot": 1193.5322080000042,
+      "fork": 116.83470800000009,
+      "sort": 1311.645167,
+      "gzip": 282.36516699999993,
+      "apk": 76.00854100000015,
+      "jitCompiled": 149,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "warm",
+      "host": "go",
+      "boot": 459.3475000000035,
+      "apk": 72.543917,
+      "fork": 102.691791,
+      "gzip": 226.599625,
+      "jitCompiled": 171,
+      "jitFailed": 0,
+      "sort": 1146.504875
+    },
+    {
+      "round": 7,
+      "state": "cold",
+      "host": "go",
+      "boot": 713.4830829999992,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 7,
+      "state": "cold",
+      "host": "node",
+      "boot": 1139.1829580000049,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 7,
+      "state": "warm",
+      "host": "go",
+      "boot": 426.859375,
+      "apk": 73.168959,
+      "fork": 103.209667,
+      "gzip": 232.889458,
+      "jitCompiled": 163,
+      "jitFailed": 0,
+      "sort": 1138.904083
+    },
+    {
+      "round": 7,
+      "state": "warm",
+      "host": "node",
+      "boot": 1125.6785829999935,
+      "fork": 113.79537500000015,
+      "sort": 1332.192916,
+      "gzip": 250.50741599999992,
+      "apk": 69.50158299999975,
+      "jitCompiled": 161,
+      "jitFailed": 0
+    },
+    {
+      "round": 8,
+      "state": "cold",
+      "host": "node",
+      "boot": 1146.514750000002,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 8,
+      "state": "cold",
+      "host": "go",
+      "boot": 708.606875000005,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 8,
+      "state": "warm",
+      "host": "node",
+      "boot": 1092.0827500000014,
+      "fork": 108.00862499999994,
+      "sort": 1319.773375,
+      "gzip": 236.1608329999999,
+      "apk": 74.98062499999969,
+      "jitCompiled": 167,
+      "jitFailed": 0
+    },
+    {
+      "round": 8,
+      "state": "warm",
+      "host": "go",
+      "boot": 421.08183299999655,
+      "apk": 75.388459,
+      "fork": 90.4335,
+      "gzip": 241.575583,
+      "jitCompiled": 161,
+      "jitFailed": 0,
+      "sort": 1130.841584
+    },
+    {
+      "round": 9,
+      "state": "cold",
+      "host": "go",
+      "boot": 752.7225410000028,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 9,
+      "state": "cold",
+      "host": "node",
+      "boot": 1260.6786250000005,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 9,
+      "state": "warm",
+      "host": "go",
+      "boot": 451.97283400000015,
+      "apk": 66.129167,
+      "fork": 112.288083,
+      "gzip": 228.591208,
+      "jitCompiled": 159,
+      "jitFailed": 0,
+      "sort": 1140.738792
+    },
+    {
+      "round": 9,
+      "state": "warm",
+      "host": "node",
+      "boot": 1073.3212080000012,
+      "fork": 108.98916699999995,
+      "sort": 1327.798333,
+      "gzip": 247.7909999999997,
+      "apk": 77.59416599999986,
+      "jitCompiled": 164,
+      "jitFailed": 0
+    },
+    {
+      "round": 10,
+      "state": "cold",
+      "host": "node",
+      "boot": 1232.5175420000014,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 10,
+      "state": "cold",
+      "host": "go",
+      "boot": 695.5893329999963,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 10,
+      "state": "warm",
+      "host": "node",
+      "boot": 1112.3919169999936,
+      "fork": 123.29454099999998,
+      "sort": 1291.588625,
+      "gzip": 250.62537500000008,
+      "apk": 78.05970900000011,
+      "jitCompiled": 158,
+      "jitFailed": 0
+    },
+    {
+      "round": 10,
+      "state": "warm",
+      "host": "go",
+      "boot": 425.6343749999942,
+      "apk": 69.73425,
+      "fork": 95.833791,
+      "gzip": 234.485334,
+      "jitCompiled": 162,
+      "jitFailed": 0,
+      "sort": 1123.963959
+    },
+    {
+      "round": 11,
+      "state": "cold",
+      "host": "go",
+      "boot": 702.8625420000026,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 11,
+      "state": "cold",
+      "host": "node",
+      "boot": 1146.0977920000005,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 11,
+      "state": "warm",
+      "host": "go",
+      "boot": 423.4477499999921,
+      "apk": 71.941667,
+      "fork": 93.870375,
+      "gzip": 237.903458,
+      "jitCompiled": 156,
+      "jitFailed": 0,
+      "sort": 1103.957125
+    },
+    {
+      "round": 11,
+      "state": "warm",
+      "host": "node",
+      "boot": 1141.4171669999923,
+      "fork": 129.49745800000005,
+      "sort": 1341.66425,
+      "gzip": 258.46879100000024,
+      "apk": 92.80991600000016,
+      "jitCompiled": 159,
+      "jitFailed": 0
+    },
+    {
+      "round": 12,
+      "state": "cold",
+      "host": "node",
+      "boot": 1179.1538340000116,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 12,
+      "state": "cold",
+      "host": "go",
+      "boot": 766.0435419999994,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 12,
+      "state": "warm",
+      "host": "node",
+      "boot": 1178.6663750000007,
+      "fork": 124.99791600000003,
+      "sort": 1332.9901250000003,
+      "gzip": 232.2319590000002,
+      "apk": 64.94150000000036,
+      "jitCompiled": 150,
+      "jitFailed": 0
+    },
+    {
+      "round": 12,
+      "state": "warm",
+      "host": "go",
+      "boot": 404.6920419999951,
+      "apk": 67.690375,
+      "fork": 86.438166,
+      "gzip": 222.58075,
+      "jitCompiled": 158,
+      "jitFailed": 0,
+      "sort": 1100.323125
+    },
+    {
+      "round": 13,
+      "state": "cold",
+      "host": "go",
+      "boot": 685.2617920000048,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 13,
+      "state": "cold",
+      "host": "node",
+      "boot": 1086.869749999998,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 13,
+      "state": "warm",
+      "host": "go",
+      "boot": 413.9195419999887,
+      "apk": 74.407916,
+      "fork": 89.292666,
+      "gzip": 243.383375,
+      "jitCompiled": 164,
+      "jitFailed": 0,
+      "sort": 1166.815917
+    },
+    {
+      "round": 13,
+      "state": "warm",
+      "host": "node",
+      "boot": 1157.2234999999928,
+      "fork": 121.8794170000001,
+      "sort": 1309.0124580000002,
+      "gzip": 229.818667,
+      "apk": 68.61791700000003,
+      "jitCompiled": 165,
+      "jitFailed": 0
+    },
+    {
+      "round": 14,
+      "state": "cold",
+      "host": "node",
+      "boot": 1084.3016250000073,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 14,
+      "state": "cold",
+      "host": "go",
+      "boot": 675.708666999999,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 14,
+      "state": "warm",
+      "host": "node",
+      "boot": 1126.6045000000013,
+      "fork": 104.6740420000001,
+      "sort": 1237.8214160000002,
+      "gzip": 217.92608400000017,
+      "apk": 65.82333300000028,
+      "jitCompiled": 164,
+      "jitFailed": 0
+    },
+    {
+      "round": 14,
+      "state": "warm",
+      "host": "go",
+      "boot": 407.7384999999922,
+      "apk": 65.012333,
+      "fork": 86.812041,
+      "gzip": 221.833709,
+      "jitCompiled": 162,
+      "jitFailed": 0,
+      "sort": 1055.721292
+    },
+    {
+      "round": 15,
+      "state": "cold",
+      "host": "go",
+      "boot": 661.8632919999945,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 15,
+      "state": "cold",
+      "host": "node",
+      "boot": 1103.499416000006,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 15,
+      "state": "warm",
+      "host": "go",
+      "boot": 424.90020799999184,
+      "apk": 70.252458,
+      "fork": 95.598084,
+      "gzip": 221.4925,
+      "jitCompiled": 165,
+      "jitFailed": 0,
+      "sort": 1087.700417
+    },
+    {
+      "round": 15,
+      "state": "warm",
+      "host": "node",
+      "boot": 1118.592875000002,
+      "fork": 125.93920800000001,
+      "sort": 1329.375375,
+      "gzip": 241.66229099999964,
+      "apk": 70.49800000000005,
+      "jitCompiled": 155,
+      "jitFailed": 0
+    },
+    {
+      "round": 16,
+      "state": "cold",
+      "host": "node",
+      "boot": 1180.4782500000001,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 16,
+      "state": "cold",
+      "host": "go",
+      "boot": 735.7516669999895,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 16,
+      "state": "warm",
+      "host": "node",
+      "boot": 1152.812666999991,
+      "fork": 143.13579200000004,
+      "sort": 1290.250833,
+      "gzip": 249.65620800000033,
+      "apk": 75.56783399999995,
+      "jitCompiled": 144,
+      "jitFailed": 0
+    },
+    {
+      "round": 16,
+      "state": "warm",
+      "host": "go",
+      "boot": 437.69458300000406,
+      "apk": 63.432208,
+      "fork": 117.837708,
+      "gzip": 223.157209,
+      "jitCompiled": 166,
+      "jitFailed": 0,
+      "sort": 1122.466917
+    },
+    {
+      "round": 17,
+      "state": "cold",
+      "host": "go",
+      "boot": 758.1370840000018,
+      "jitCompiled": 8,
+      "jitFailed": 0
+    },
+    {
+      "round": 17,
+      "state": "cold",
+      "host": "node",
+      "boot": 1104.8381660000014,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 17,
+      "state": "warm",
+      "host": "go",
+      "boot": 415.8182080000115,
+      "apk": 68.13475,
+      "fork": 96.9955,
+      "gzip": 235.240458,
+      "jitCompiled": 157,
+      "jitFailed": 0,
+      "sort": 1176.517292
+    },
+    {
+      "round": 17,
+      "state": "warm",
+      "host": "node",
+      "boot": 1253.8275830000057,
+      "fork": 126.91937500000017,
+      "sort": 1338.012542,
+      "gzip": 249.0250000000001,
+      "apk": 78.08795899999996,
+      "jitCompiled": 142,
+      "jitFailed": 0
+    },
+    {
+      "round": 18,
+      "state": "cold",
+      "host": "node",
+      "boot": 1633.9292920000007,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 18,
+      "state": "cold",
+      "host": "go",
+      "boot": 972.8448749999952,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 18,
+      "state": "warm",
+      "host": "node",
+      "boot": 1547.4391250000044,
+      "fork": 144.19737499999997,
+      "sort": 1708.515958,
+      "gzip": 258.95558299999993,
+      "apk": 77.27375000000029,
+      "jitCompiled": 152,
+      "jitFailed": 0
+    },
+    {
+      "round": 18,
+      "state": "warm",
+      "host": "go",
+      "boot": 425.6884170000121,
+      "apk": 67.894041,
+      "fork": 117.534334,
+      "gzip": 229.324625,
+      "jitCompiled": 158,
+      "jitFailed": 0,
+      "sort": 1154.05925
+    },
+    {
+      "round": 19,
+      "state": "cold",
+      "host": "go",
+      "boot": 746.9059169999964,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 19,
+      "state": "cold",
+      "host": "node",
+      "boot": 1192.0544579999987,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 19,
+      "state": "warm",
+      "host": "go",
+      "boot": 441.232416999992,
+      "apk": 69.535083,
+      "fork": 97.250125,
+      "gzip": 250.542667,
+      "jitCompiled": 157,
+      "jitFailed": 0,
+      "sort": 1127.823083
+    },
+    {
+      "round": 19,
+      "state": "warm",
+      "host": "node",
+      "boot": 1112.6619590000046,
+      "fork": 139.52187500000014,
+      "sort": 1401.301792,
+      "gzip": 256.24004200000036,
+      "apk": 75.94812499999989,
+      "jitCompiled": 161,
+      "jitFailed": 0
+    },
+    {
+      "round": 20,
+      "state": "cold",
+      "host": "node",
+      "boot": 1116.7139999999781,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 20,
+      "state": "cold",
+      "host": "go",
+      "boot": 697.2632499999891,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 20,
+      "state": "warm",
+      "host": "node",
+      "boot": 1101.5400829999999,
+      "fork": 127.7778330000001,
+      "sort": 1334.532333,
+      "gzip": 282.7765409999997,
+      "apk": 109.54349999999977,
+      "jitCompiled": 158,
+      "jitFailed": 0
+    },
+    {
+      "round": 20,
+      "state": "warm",
+      "host": "go",
+      "boot": 559.3911249999946,
+      "apk": 84.2985,
+      "fork": 150.023417,
+      "gzip": 275.69125,
+      "jitCompiled": 162,
+      "jitFailed": 0,
+      "sort": 1383.871
+    },
+    {
+      "round": 21,
+      "state": "cold",
+      "host": "go",
+      "boot": 901.0863749999844,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 21,
+      "state": "cold",
+      "host": "node",
+      "boot": 1469.7543749999895,
+      "jitCompiled": 9,
+      "jitFailed": 0
+    },
+    {
+      "round": 21,
+      "state": "warm",
+      "host": "go",
+      "boot": 519.9285420000087,
+      "apk": 75.35675,
+      "fork": 127.435792,
+      "gzip": 250.431708,
+      "jitCompiled": 159,
+      "jitFailed": 0,
+      "sort": 1204.79175
+    },
+    {
+      "round": 21,
+      "state": "warm",
+      "host": "node",
+      "boot": 1135.3918750000012,
+      "fork": 122.11437499999988,
+      "sort": 1353.8159590000002,
+      "gzip": 240.12770899999987,
+      "apk": 69.99962499999992,
+      "jitCompiled": 162,
+      "jitFailed": 0
+    }
+  ],
+  "medians": {
+    "cold.boot": {
+      "goMs": 708.4062080000003,
+      "nodeMs": 1180.4782500000001,
+      "ratio": 0.6001010251565416
+    },
+    "warm.boot": {
+      "goMs": 425.6343749999942,
+      "nodeMs": 1146.5603329999976,
+      "ratio": 0.37122719385059616
+    },
+    "warm.fork": {
+      "goMs": 96.9955,
+      "nodeMs": 125.37291699999992,
+      "ratio": 0.7736559244290382
+    },
+    "warm.sort": {
+      "goMs": 1138.904083,
+      "nodeMs": 1332.192916,
+      "ratio": 0.8549092772686684
+    },
+    "warm.gzip": {
+      "goMs": 235.240458,
+      "nodeMs": 248.26949999999988,
+      "ratio": 0.9475205693812575
+    },
+    "warm.apk": {
+      "goMs": 70.252458,
+      "nodeMs": 74.98062499999969,
+      "ratio": 0.9369414832165015
+    }
+  },
+  "speedup": {
+    "geomean": 1.1423725264921196,
+    "ci95": [
+      1.0960524458982275,
+      1.163686428157493
+    ],
+    "target": 1,
+    "met": true
+  }
+}

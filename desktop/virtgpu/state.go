@@ -36,20 +36,34 @@ func (v *Device) SaveState(dst map[string]json.RawMessage) error {
 	dst["gpu"], err = json.Marshal(gpuState{[]transportState{s}})
 	return err
 }
+func decodeState(raw json.RawMessage) (transportState, uint64, error) {
+	var s gpuState
+	if err := json.Unmarshal(raw, &s); err != nil {
+		return transportState{}, 0, err
+	}
+	if len(s.Transport) != 1 {
+		return transportState{}, 0, errors.New("expected one virtio-gpu transport")
+	}
+	t := s.Transport[0]
+	f, err := strconv.ParseUint(t.Features, 10, 64)
+	return t, f, err
+}
+
+// SnapshotUsesVirgl reports whether the guest negotiated VIRTIO_GPU_F_VIRGL.
+func SnapshotUsesVirgl(raw json.RawMessage) (bool, error) {
+	if string(raw) == "null" {
+		return false, nil
+	}
+	_, f, err := decodeState(raw)
+	return f&1 != 0, err
+}
+
 func (v *Device) RestoreState(src map[string]json.RawMessage) error {
 	raw := src["gpu"]
 	if len(raw) == 0 || string(raw) == "null" {
 		return nil
 	}
-	var s gpuState
-	if err := json.Unmarshal(raw, &s); err != nil {
-		return err
-	}
-	if len(s.Transport) != 1 {
-		return errors.New("expected one virtio-gpu transport")
-	}
-	t := s.Transport[0]
-	f, err := strconv.ParseUint(t.Features, 10, 64)
+	t, f, err := decodeState(raw)
 	if err != nil || f&^v.offered() != 0 || t.Status > 255 || t.ISR > 3 || len(t.Queues) > 2 {
 		return errors.New("invalid virtio-gpu snapshot")
 	}

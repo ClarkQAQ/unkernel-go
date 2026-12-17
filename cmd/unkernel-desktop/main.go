@@ -36,6 +36,7 @@ func run() error {
 	flag.IntVar(&size.Width, "width", 800, "framebuffer width")
 	flag.IntVar(&size.Height, "height", 600, "framebuffer height")
 	flag.StringVar(&cfg.DataFile, "disk", "", "persistent root disk")
+	flag.Var(&cfg.GPUMode, "renderer", "guest GPU: auto, virgl, software or off")
 	flag.BoolVar(&cfg.GL, "gl", false, "enable guest accelerated OpenGL")
 	flag.BoolVar(&cfg.GPU, "gpu", false, "enable guest DRM/KMS")
 	flag.BoolVar(&cfg.Video, "video", false, "enable hardware video decode")
@@ -54,6 +55,7 @@ func run() error {
 		cmd = []string{"/usr/bin/glimmer"}
 	}
 	cfg.Display = &size
+	cfg.KernelErrors = os.Stderr
 	cfg.Network = &network.Config{Mode: network.Direct}
 	cfg.SharedMemory = true
 	bundle, err := cliassets.Bundle(*assetsDir)

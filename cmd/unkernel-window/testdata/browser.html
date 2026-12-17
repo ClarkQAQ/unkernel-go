@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Browser test</title>
+<style>body {height: 400vh; margin: 0}</style>
+<script type="module">
+const data = await Promise.all(Array.from({length: 1000}, (_, i) => Promise.resolve(i)));
+const frag = document.createDocumentFragment();
+for (let i of data) frag.append(document.createElement('span'));
+document.body.append(frag);
+if (document.querySelectorAll('span').length !== 1000) throw Error('DOM');
+addEventListener('click', () => document.body.style.background = '#e63794');
+addEventListener('scroll', () => document.body.style.background = '#2960db');
+requestAnimationFrame(() => document.body.style.background = '#36d794');
+</script>

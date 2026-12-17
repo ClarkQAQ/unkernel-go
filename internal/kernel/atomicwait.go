@@ -2,10 +2,7 @@ package kernel
 
 import (
 	"bytes"
-	"encoding/binary"
 	"errors"
-	"fmt"
-	"io"
 )
 
 // wazero waits indefinitely inside memory.atomic.wait on an idle secondary CPU,
@@ -124,109 +121,34 @@ func interruptibleWaits(wasm []byte, imports, yield uint32) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
-type wasmReader struct {
-	b   []byte
-	err error
-}
-
-func (r *wasmReader) byte() byte {
-	if len(r.b) == 0 {
-		r.err = io.ErrUnexpectedEOF
-		return 0
-	}
-	v := r.b[0]
-	r.b = r.b[1:]
-	return v
-}
-func (r *wasmReader) uint() uint32 {
-	v, n := binary.Uvarint(r.b)
-	if n <= 0 || v > 1<<32-1 {
-		r.err = errors.New("invalid wasm u32")
-		r.b = nil
-		return 0
-	}
-	r.b = r.b[n:]
-	return uint32(v)
-}
-func (r *wasmReader) take(n uint32) []byte {
-	if uint64(n) > uint64(len(r.b)) {
-		r.err = io.ErrUnexpectedEOF
-		r.b = nil
-		return nil
-	}
-	v := r.b[:n]
-	r.b = r.b[n:]
-	return v
-}
-func (r *wasmReader) name() string { return string(r.take(r.uint())) }
-func (r *wasmReader) leb() {
-	for r.byte()&128 != 0 {
-	}
-}
-
 // Walk the integer, atomic and bulk-memory instructions emitted by the upstream
 // SMP kernel. Only bodies containing a prospective wait are decoded.
 func walkWaits(b []byte, patch func(byte, []byte) []byte) ([]byte, error) {
 	r := wasmReader{b: b}
-	for n := r.uint(); n > 0 && r.err == nil; n-- {
-		r.uint()
-		r.byte()
-	}
+	r.locals()
 	last := 0
 	var out []byte
 	for len(r.b) > 0 && r.err == nil {
 		pos := len(b) - len(r.b)
 		op := r.byte()
-		switch {
-		case op <= 1 || op == 5 || op == 11 || op == 15 || op == 26 || op == 27 || op >= 0x45 && op <= 0xc4 || op == 0xd1:
-		case op >= 2 && op <= 4 || op == 0x0c || op == 0x0d || op == 0x10 || op == 0x12 || op >= 0x20 && op <= 0x26 || op == 0x3f || op == 0x40 || op == 0x41 || op == 0x42 || op == 0xd0 || op == 0xd2:
-			r.leb()
-		case op == 14:
-			for n := r.uint(); n > 0 && r.err == nil; n-- {
-				r.leb()
-			}
-			r.leb()
-		case op == 17 || op == 19:
-			r.leb()
-			r.leb()
-		case op == 28:
-			r.take(r.uint())
-		case op >= 0x28 && op <= 0x3e:
-			r.leb()
-			r.leb()
-		case op == 0x43:
-			r.take(4)
-		case op == 0x44:
-			r.take(8)
-		case op == 0xfc:
-			s := r.uint()
-			switch {
-			case s <= 7:
-			case s == 8 || s == 10 || s == 12 || s == 14:
-				r.leb()
-				r.leb()
-			case s <= 17:
-				r.leb()
-			default:
-				return nil, fmt.Errorf("unsupported SMP bulk opcode %d", s)
-			}
-		case op == 0xfe:
-			s := r.uint()
-			if s == 3 {
-				r.byte()
-				continue
-			}
-			start := len(b) - len(r.b)
-			r.leb()
-			r.leb()
-			end := len(b) - len(r.b)
-			if s == 1 || s == 2 {
-				out = append(out, b[last:pos]...)
-				out = append(out, patch(byte(s), b[start:end])...)
-				last = end
-			}
-		default:
-			return nil, fmt.Errorf("unsupported instruction %#x in SMP wait function", op)
+		if op != 0xfe {
+			r.skipImmediate(op)
+			continue
+		}
+
+		s := r.uint()
+		if s == 3 {
+			r.byte()
+			continue
+		}
+		start := len(b) - len(r.b)
+		r.leb()
+		r.leb()
+		end := len(b) - len(r.b)
+		if s == 1 || s == 2 {
+			out = append(out, b[last:pos]...)
+			out = append(out, patch(byte(s), b[start:end])...)
+			last = end
 		}
 	}
 	if r.err != nil {

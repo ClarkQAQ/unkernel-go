@@ -1,0 +1,248 @@
+{
+  "platform": "darwin/arm64",
+  "cpu": "Apple M5 Pro",
+  "go": "1.27.3",
+  "vcpus": 1,
+  "memoryMiB": 2048,
+  "network": "off",
+  "profile": "temporary",
+  "coldRound": 0,
+  "kernel": "d22b3b9da315ac1ac3f4553eb3df3b9f3387d5ca4d62182189722f44e3f1085e",
+  "window": "34dff109ebaa2f06f8672f854ebcf7f48ac467598794da9874fc3dbff2efdd78",
+  "packages": [
+    "epiphany-50.4-r0",
+    "firefox-160.0-r0",
+    "luakit-2.4.0-r0",
+    "webkit2gtk-4.1-2.48.7-r0",
+    "webkit2gtk-6.0-2.48.1-r4"
+  ],
+  "medians": {
+    "luakit": {
+      "mappedMs": 16975.504,
+      "paintMs": 18942.199,
+      "interactiveMs": 19100.773,
+      "clickMs": 169.192,
+      "scrollMs": 84.483,
+      "peakRssMiB": 2675.3,
+      "guestAvailableMiB": 1858.77
+    },
+    "epiphany": {
+      "mappedMs": 28058.949,
+      "paintMs": 36947.312,
+      "interactiveMs": 38350.308,
+      "clickMs": 1507.822,
+      "scrollMs": 845.14,
+      "peakRssMiB": 2895.73,
+      "guestAvailableMiB": 1824.21
+    },
+    "firefox": {
+      "mappedMs": 49979.224,
+      "paintMs": 58444.088,
+      "interactiveMs": 59576.356,
+      "clickMs": 1225.706,
+      "scrollMs": 1093.643,
+      "peakRssMiB": 3176.25,
+      "guestAvailableMiB": 1689.11
+    }
+  },
+  "results": [
+    {
+      "browser": "firefox",
+      "round": 0,
+      "mappedMs": 51067.733,
+      "paintMs": 59814.425,
+      "interactiveMs": 61146.712,
+      "clickMs": 1332.234,
+      "scrollMs": 261.259,
+      "peakRssMiB": 3196.84,
+      "guestAvailableMiB": 1690.02
+    },
+    {
+      "browser": "firefox",
+      "round": 1,
+      "mappedMs": 49662.399,
+      "paintMs": 58350.593,
+      "interactiveMs": 59576.356,
+      "clickMs": 1225.706,
+      "scrollMs": 1520.858,
+      "peakRssMiB": 4555.66,
+      "guestAvailableMiB": 1690.48
+    },
+    {
+      "browser": "firefox",
+      "round": 2,
+      "mappedMs": 49979.224,
+      "paintMs": 58444.088,
+      "interactiveMs": 59363.605,
+      "clickMs": 919.461,
+      "scrollMs": 1185.554,
+      "peakRssMiB": 3157.84,
+      "guestAvailableMiB": 1689.11
+    },
+    {
+      "browser": "firefox",
+      "round": 3,
+      "mappedMs": 50523.45,
+      "paintMs": 59497.956,
+      "interactiveMs": 60978.874,
+      "clickMs": 1480.872,
+      "scrollMs": 1093.643,
+      "peakRssMiB": 3176.25,
+      "guestAvailableMiB": 1687.67
+    },
+    {
+      "browser": "firefox",
+      "round": 4,
+      "mappedMs": 49785.112,
+      "paintMs": 58153.919,
+      "interactiveMs": 59078.561,
+      "clickMs": 924.601,
+      "scrollMs": 898.859,
+      "peakRssMiB": 3209.19,
+      "guestAvailableMiB": 1687.31
+    },
+    {
+      "browser": "firefox",
+      "round": 5,
+      "mappedMs": 50658.821,
+      "paintMs": 60112.752,
+      "interactiveMs": 61631.535,
+      "clickMs": 1518.744,
+      "scrollMs": 677.692,
+      "peakRssMiB": 3168.3,
+      "guestAvailableMiB": 1691.18
+    },
+    {
+      "browser": "luakit",
+      "round": 0,
+      "mappedMs": 17864.331,
+      "paintMs": 19943.502,
+      "interactiveMs": 20090.938,
+      "clickMs": 147.377,
+      "scrollMs": 76.989,
+      "peakRssMiB": 2678.25,
+      "guestAvailableMiB": 1862.48
+    },
+    {
+      "browser": "luakit",
+      "round": 1,
+      "mappedMs": 17031.526,
+      "paintMs": 19105.923,
+      "interactiveMs": 19291.739,
+      "clickMs": 185.777,
+      "scrollMs": 88.785,
+      "peakRssMiB": 2730.09,
+      "guestAvailableMiB": 1858.77
+    },
+    {
+      "browser": "luakit",
+      "round": 2,
+      "mappedMs": 17104.36,
+      "paintMs": 18960.463,
+      "interactiveMs": 19131.004,
+      "clickMs": 170.492,
+      "scrollMs": 86.734,
+      "peakRssMiB": 2675.3,
+      "guestAvailableMiB": 1862.17
+    },
+    {
+      "browser": "luakit",
+      "round": 3,
+      "mappedMs": 16975.504,
+      "paintMs": 18866.984,
+      "interactiveMs": 19036.22,
+      "clickMs": 169.192,
+      "scrollMs": 82.874,
+      "peakRssMiB": 2676.31,
+      "guestAvailableMiB": 1861.89
+    },
+    {
+      "browser": "luakit",
+      "round": 4,
+      "mappedMs": 16233.96,
+      "paintMs": 18176.007,
+      "interactiveMs": 18331.836,
+      "clickMs": 155.789,
+      "scrollMs": 84.483,
+      "peakRssMiB": 2671.67,
+      "guestAvailableMiB": 1858.14
+    },
+    {
+      "browser": "luakit",
+      "round": 5,
+      "mappedMs": 16906.364,
+      "paintMs": 18942.199,
+      "interactiveMs": 19100.773,
+      "clickMs": 158.535,
+      "scrollMs": 75.943,
+      "peakRssMiB": 2670.19,
+      "guestAvailableMiB": 1858.69
+    },
+    {
+      "browser": "epiphany",
+      "round": 0,
+      "mappedMs": 29016.042,
+      "paintMs": 38055.968,
+      "interactiveMs": 39722.877,
+      "clickMs": 1666.857,
+      "scrollMs": 911.314,
+      "peakRssMiB": 2878.52,
+      "guestAvailableMiB": 1824.39
+    },
+    {
+      "browser": "epiphany",
+      "round": 1,
+      "mappedMs": 27713.358,
+      "paintMs": 36662.305,
+      "interactiveMs": 37916.991,
+      "clickMs": 1254.645,
+      "scrollMs": 870.61,
+      "peakRssMiB": 2895.73,
+      "guestAvailableMiB": 1824.21
+    },
+    {
+      "browser": "epiphany",
+      "round": 2,
+      "mappedMs": 28813.486,
+      "paintMs": 37712.313,
+      "interactiveMs": 39476.225,
+      "clickMs": 1763.862,
+      "scrollMs": 958.42,
+      "peakRssMiB": 2874.48,
+      "guestAvailableMiB": 1793.08
+    },
+    {
+      "browser": "epiphany",
+      "round": 3,
+      "mappedMs": 29086.502,
+      "paintMs": 37939.949,
+      "interactiveMs": 39662.048,
+      "clickMs": 1722.072,
+      "scrollMs": 845.14,
+      "peakRssMiB": 2901.34,
+      "guestAvailableMiB": 1819.49
+    },
+    {
+      "browser": "epiphany",
+      "round": 4,
+      "mappedMs": 28058.949,
+      "paintMs": 36947.312,
+      "interactiveMs": 38350.308,
+      "clickMs": 1402.942,
+      "scrollMs": 759.139,
+      "peakRssMiB": 4412.05,
+      "guestAvailableMiB": 1826.87
+    },
+    {
+      "browser": "epiphany",
+      "round": 5,
+      "mappedMs": 27259.545,
+      "paintMs": 36272.689,
+      "interactiveMs": 37780.561,
+      "clickMs": 1507.822,
+      "scrollMs": 845.057,
+      "peakRssMiB": 2872.42,
+      "guestAvailableMiB": 1826.56
+    }
+  ]
+}

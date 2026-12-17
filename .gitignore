@@ -38,6 +38,9 @@ go.work.sum
 
 /unkernel
 /unkernel-desktop
+/unkernel-window
+/window.raw
+/window.raw.kwlock
 /unkernel-precompile
 /alpine.raw
 /alpine.raw.kwlock

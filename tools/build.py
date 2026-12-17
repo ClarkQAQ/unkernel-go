@@ -1,5 +1,6 @@
 """Prepare assets, build the Go tools, or assemble a release archive."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
 import json
@@ -20,19 +21,22 @@ UNKERNEL_RELEASE = "v0.3.0-261208-e33fa0c"
 WLAND_RELEASE = "v0.1.0-261208-e72f4c9"
 WLAND_COMMIT = "e72f4c9c7577b7549a80096d028f5d255aa86df0"
 UNKERNEL_URL = f"https://github.com/pithings/unkernel/releases/download/{UNKERNEL_RELEASE}"
-WLAND_URL = f"https://github.com/pithings/wland/releases/download/{WLAND_RELEASE}/wland.tgz"
+WLAND_URL = f"https://github.com/pithings/wland/releases/download/{WLAND_RELEASE}"
 WLAND_ARCHIVE_SHA256 = "14125b134a8772a858565dcd8dd5de5b531c2e53a570cc6c2bff9a00c0ebe0cb"
+WLANDR_SHA256 = "eacd7d46be71dc0631159e0c95a999e6e480c795a42dacad14503b24dccf6916"
+ALPINE_URL = "https://dl-cdn.alpinelinux.org/alpine/v3.24"
+WINDOW_BUILDS = ("window.erofs", "window-packages.txt")
 CORE_DOWNLOADS = {
     "unkernel.wasm": "d22b3b9da315ac1ac3f4553eb3df3b9f3387d5ca4d62182189722f44e3f1085e",
     "unkernel-smp.wasm": "eb96c54d2a0bc77cf40681dd35ba35fab7f95b76a37b3678c8702f0ef27b05ea",
     "alpine.erofs": "dc82c43f120ba8e0ff9444dc80da489519c8e97fcd9c979b99630e12f297046a",
+    "virgl.wasm": "8d0fa5ff9ac7c9360f82fd3d88b530e2d9510076d0d6fef0a7ff2cb344d35979",
 }
 DESKTOP_DOWNLOADS = {
-    "virgl.wasm": "8d0fa5ff9ac7c9360f82fd3d88b530e2d9510076d0d6fef0a7ff2cb344d35979",
     "kwvk-naga.wasm": "62e1aaeb43fcff7eb0696137816f6f3de628294565f44d89e73e672c51c0efae",
     "wland.wasm": "d0fb4889ca4a79dc41e28295a2af4e044847070d8ca1299c2b229c89df45ab9f",
 }
-DESKTOP_BUILDS = ("drivers.tar.gz", "mesa-virgl.tar.gz")
+WINDOW_DOWNLOADS = {"wland.wasm": DESKTOP_DOWNLOADS["wland.wasm"]}
 LICENSE_NAME = re.compile(
     r"(?:LICENSE|LICENCE|COPYING|COPYRIGHT|NOTICE|NOTICES|PATENTS|UNLICENSE)(?:[-_.].*)?",
     re.IGNORECASE,
@@ -46,9 +50,15 @@ def sha256(path):
 
 def asset_digests(profile):
     assets = CORE_DOWNLOADS.copy()
+    if profile != "window":
+        assets["mesa-virgl.tar.gz"] = None
     if profile == "desktop":
         assets.update(DESKTOP_DOWNLOADS)
-        assets.update(dict.fromkeys(DESKTOP_BUILDS))
+        assets["drivers.tar.gz"] = None
+    elif profile == "window":
+        del assets["alpine.erofs"]
+        assets.update(WINDOW_DOWNLOADS)
+        assets.update(dict.fromkeys(WINDOW_BUILDS))
     return assets
 
 
@@ -87,11 +97,75 @@ def mesa(args, output, fixture):
     )
 
 
+def window_image(args, work, stage):
+    cache = args.dist / ".build/window"
+    sources = TOOLS / "window"
+    base = work / "base"
+    base.mkdir()
+    for name in ("unkernel.wasm", "alpine.erofs"):
+        source = stage / name if (stage / name).is_file() else args.dist / "assets" / name
+        shutil.copyfile(source, base / name)
+
+    env = {**os.environ, "CGO_ENABLED": "0", "GOWORK": "off"}
+    host = json.loads(go_command(["env", "-json", "GOHOSTOS", "GOHOSTARCH"], env, capture=True))
+    env.update(GOOS=host["GOHOSTOS"], GOARCH=host["GOHOSTARCH"])
+    cli = work / ("unkernel.exe" if env["GOOS"] == "windows" else "unkernel")
+    go_command(["build", "-mod=readonly", "-tags", "nofakecgo", "-o", cli, "./cmd/unkernel"], env)
+    guest = [cli, "run", "--assets-dir", base, "--renderer", "off", "--net", "off", "--user", "root",
+             "--memory", "2048", "--mount", f"{cache}:/packages:ro"]
+
+    def fetch(url, path, digest=None):
+        if usable(path, digest):
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_name(path.name + ".part")
+        download(url, temp, digest)
+        temp.replace(path)
+
+    # Let Alpine resolve and verify its own packages. Host downloads also work
+    # when the builder cannot use direct networking from the guest.
+    for repo in ("main", "community"):
+        index = f"{repo}/aarch64/APKINDEX.tar.gz"
+        fetch(f"{ALPINE_URL}/{index}", cache / index)
+    packages = (sources / "packages").read_text().split()
+    paths = subprocess.check_output([
+        *guest, "--", "/sbin/apk", "--no-cache", "--no-network", "--repositories-file", "/dev/null",
+        "-X", "/packages/main", "-X", "/packages/community", "fetch", "--simulate", "-R", "--url",
+        "erofs-utils", "librime-tools", *packages,
+    ], text=True).splitlines()
+    files = [path.removeprefix("/packages/") for path in paths if path.startswith("/packages/")]
+    with ThreadPoolExecutor(args.jobs) as pool:
+        list(pool.map(lambda path: fetch(f"{ALPINE_URL}/{path}", cache / path), files))
+    relay = "wlandr-link-linux-arm64.tar.gz"
+    fetch(f"{WLAND_URL}/{relay}", cache / relay, WLANDR_SHA256)
+    mesa_script = TOOLS / "build_mesa.py"
+    driver = cache / "mesa-wayland.tar.gz"
+    if not usable(driver) or driver.stat().st_mtime < mesa_script.stat().st_mtime:
+        subprocess.run([sys.executable, mesa_script, args.dist / ".build/mesa-wayland",
+                        "--zig", args.zig, "--wayland", "--output", driver, "-j", str(args.jobs)], check=True)
+    version = re.search(r"/firefox-([0-9.]+)-r\d+\.apk", "\n".join(files))
+    if not version:
+        raise ValueError("missing Alpine Firefox version")
+    firefox = f"https://archive.mozilla.org/pub/firefox/releases/{version[1]}"
+    sums = cache / f"firefox-{version[1]}-SHA256SUMS"
+    fetch(f"{firefox}/SHA256SUMS", sums)
+    locale = "linux-aarch64/xpi/zh-CN.xpi"
+    digests = {name: digest for digest, name in (line.split(maxsplit=1) for line in sums.read_text().splitlines())}
+    fetch(f"{firefox}/{locale}", cache / "zh-CN.xpi", digests[locale])
+    subprocess.run([
+        *guest, "--disk", work / "stage.raw", "--mount", f"{sources}:/window:ro",
+        "--mount", f"{stage}:/out", "--", "/bin/sh", "/window/build.sh",
+    ], check=True)
+    require_files(stage, dict.fromkeys(WINDOW_BUILDS))
+
+
 def prepare_assets(args):
     directory = args.dist / "assets"
     required = asset_digests(args.profile)
     if args.from_dir:
         require_files(args.from_dir, required)
+    elif args.profile == "window":
+        required = {**CORE_DOWNLOADS, **WINDOW_DOWNLOADS}
     elif "drivers.tar.gz" in required and not usable(directory / "drivers.tar.gz") and not args.upstream:
         raise ValueError("building desktop assets requires --upstream or --from-dir")
 
@@ -107,7 +181,7 @@ def prepare_assets(args):
                 continue
             elif name == "wland.wasm":
                 archive = work / "wland.tgz"
-                download(WLAND_URL, archive, WLAND_ARCHIVE_SHA256)
+                download(f"{WLAND_URL}/wland.tgz", archive, WLAND_ARCHIVE_SHA256)
                 with tarfile.open(archive) as package:
                     with package.extractfile("package/dist/wland.wasm") as source, path.open("wb") as output:
                         shutil.copyfileobj(source, output)
@@ -124,6 +198,8 @@ def prepare_assets(args):
             else:
                 download(f"{UNKERNEL_URL}/{name}", path, digest)
             require_files(stage, {name: digest})
+        if args.profile == "window" and not args.from_dir:
+            window_image(args, work, stage)
         publish(stage, directory)
         if (work / "gles-check.gz").is_file():
             fixture_dir = args.dist / "fixtures"
@@ -208,6 +284,8 @@ def go_target(args):
 
 
 def commands(profile):
+    if profile == "window":
+        return ["./cmd/unkernel-window"]
     result = ["./cmd/unkernel", "./cmd/unkernel-precompile"]
     if profile == "desktop":
         result.append("./cmd/unkernel-desktop")
@@ -338,14 +416,15 @@ def main():
         command = subparsers.add_parser(name, help=help_text, description=help_text)
         command.set_defaults(action=action)
         command.add_argument("--dist", default=ROOT / "dist", type=Path, help="output directory (default: dist)")
-        command.add_argument("--profile", choices=("core", "desktop"), default="core")
+        profiles = ("core", "desktop") if name == "fixtures" else ("core", "desktop", "window")
+        command.add_argument("--profile", choices=profiles, default="core")
         if name in ("build", "package"):
             command.add_argument("--goos", help="target GOOS (default: configured Go target)")
             command.add_argument("--goarch", help="target GOARCH (default: configured Go target)")
         else:
             command.add_argument("--from-dir", type=Path, help="import existing files instead of downloading or building them")
             command.add_argument("--zig", default="zig", help="path to Zig 0.15.2 for Alpine builds")
-            command.add_argument("--jobs", default=min(8, os.cpu_count() or 1), type=int, help="parallel jobs for the Mesa build")
+            command.add_argument("--jobs", default=min(8, os.cpu_count() or 1), type=int, help="parallel jobs for Mesa or Alpine downloads")
         if name == "assets":
             command.add_argument("--upstream", type=Path, help=f"unkernel source checkout at {UNKERNEL_RELEASE}")
         if name == "fixtures":

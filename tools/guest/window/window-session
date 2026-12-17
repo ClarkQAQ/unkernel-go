@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+if [ "${1:-}" = stop ]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+    read -r WAYLAND_DISPLAY LABWC_PID < "$XDG_RUNTIME_DIR/window-session"
+    export WAYLAND_DISPLAY LABWC_PID
+    if grep -qx upper=data /run/kw-base; then
+        wlrctl toplevel close || true
+        timeout 30 flock "$XDG_RUNTIME_DIR/firefox.lock" true || true
+    fi
+    exec labwc --exit
+fi
+
+export LANG=zh_CN.UTF-8 LANGUAGE=zh_CN
+export MOZ_ENABLE_WAYLAND=1
+export WLR_BACKENDS=wayland WLR_WL_OUTPUTS=1 WLR_RENDERER=pixman
+if [ "${1:-}" = virgl ]; then
+    export WLR_RENDERER=gles2
+fi
+export LABWC_UPDATE_ACTIVATION_ENV=1
+exec /usr/lib/kw/bin/wland dbus-run-session -- labwc -t unkernel-window -S window-shell

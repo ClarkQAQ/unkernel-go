@@ -31,7 +31,7 @@ func TestAlpineVirgl(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer vm.Close()
-	res, e := vm.Exec(ctx, unkernel.Command{Path: "/fixture/render", User: "root"}, nil)
+	res, e := vm.Exec(ctx, unkernel.Command{Path: "/fixture/render", User: "user"}, nil)
 	if e != nil || res.ExitCode != 0 || !bytes.Contains(res.Stdout, []byte("virgl DRM clear verified")) {
 		t.Fatalf("Alpine virgl: %v (exit %d) %s %s", e, res.ExitCode, res.Stdout, res.Stderr)
 	}

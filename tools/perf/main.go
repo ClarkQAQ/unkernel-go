@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -30,6 +31,13 @@ func run() error {
 		CacheDir:  os.Getenv("BENCH_CACHE"),
 		MemoryMiB: 256,
 	}
+	browser := os.Getenv("BENCH_BROWSER")
+	user := "root"
+	if browser != "" {
+		user = "user"
+		cfg.Assets.Distro = assets.File(filepath.Join(os.Getenv("BENCH_ASSETS_DIR"), "window.erofs"))
+		cfg.MemoryMiB = 2048
+	}
 	if path := os.Getenv("BENCH_DISK"); path != "" {
 		d, err := disk.OpenFile(path, false)
 		if err != nil {
@@ -45,11 +53,14 @@ func run() error {
 	}
 	defer vm.Close()
 	run := func(script string) (string, error) {
-		r, err := vm.Exec(ctx, unkernel.Command{Path: "/bin/sh", Args: []string{"-c", script}, User: "root"}, nil)
+		r, err := vm.Exec(ctx, unkernel.Command{Path: "/bin/sh", Args: []string{"-c", script}, User: user}, nil)
 		if err != nil {
 			return "", err
 		}
 		if r.ExitCode != 0 {
+			if browser != "" {
+				return "", fmt.Errorf("%s guest exit %d: %s\n%s", browser, r.ExitCode, r.Stdout, r.Stderr)
+			}
 			return "", fmt.Errorf("guest exit %d: %s", r.ExitCode, r.Stderr)
 		}
 		return strings.TrimSpace(string(r.Stdout)), nil
@@ -62,14 +73,16 @@ func run() error {
 		return fmt.Errorf("unexpected Alpine version %q", v)
 	}
 	fmt.Println("READY")
-	values := map[string]float64{}
+	values := map[string]any{}
 	for _, j := range jobs {
 		start := time.Now()
 		got, err := run(j.Script)
 		if err != nil {
 			return err
 		}
-		if got != j.Want {
+		if j.Name == browser {
+			values["events"] = got
+		} else if got != j.Want {
 			return fmt.Errorf("%s produced %q, expected %q", j.Name, got, j.Want)
 		}
 		values[j.Name] = float64(time.Since(start)) / 1e6

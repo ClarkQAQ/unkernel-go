@@ -198,6 +198,11 @@ func (d *driver) invoke(ctx context.Context, m api.Module, name string, args []u
 	case "glShaderSource":
 		d.shaders(m, args)
 		return
+	case "glGetFloatv", "glGetIntegerv":
+		// Desktop core GL exposes the GLES aliased range as GL_POINT_SIZE_RANGE.
+		if d.desktop && args[0] == 0x846d {
+			args[0] = 0x0b12
+		}
 	case "glBindBuffer":
 		switch args[0] {
 		case 0x88eb:

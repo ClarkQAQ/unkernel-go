@@ -1,0 +1,168 @@
+{
+  "platform": "darwin/arm64",
+  "rounds": 5,
+  "workers": {
+    "luakit": "c7945a74d2fc27bea8f63fea04411a8ea3999b39a44cd39f6b680530c889d2a0",
+    "chromium": "c5530d45ddf55743e8400cc412afcd0ffcb0359154ae2d732691c3f68a5f918e"
+  },
+  "window": {
+    "luakit": "e39250b2c46b36151935e7710edec1890c3aca7bd89f7650d454ecfe1abbe2be",
+    "chromium": "a7ac478efe9fd8af3549bb643384477da78f8ac3f87d7cfa213fb035f59fb37e"
+  },
+  "kernel": "d22b3b9da315ac1ac3f4553eb3df3b9f3387d5ca4d62182189722f44e3f1085e",
+  "wland": "d0fb4889ca4a79dc41e28295a2af4e044847070d8ca1299c2b229c89df45ab9f",
+  "results": [
+    {
+      "round": 0,
+      "app": "luakit",
+      "mapped": 5693.282,
+      "paint": 6608.666,
+      "interactive": 6677.688,
+      "click": 69.002,
+      "scroll": 38.199,
+      "rssMiB": 883.8,
+      "jitCompiled": 1272
+    },
+    {
+      "round": 0,
+      "app": "chromium",
+      "mapped": 7209.884,
+      "paint": 9319.854,
+      "interactive": 9604.633,
+      "click": 284.76,
+      "scroll": 206.921,
+      "rssMiB": 1108.3,
+      "jitCompiled": 1131
+    },
+    {
+      "round": 1,
+      "app": "chromium",
+      "mapped": 7031.15,
+      "paint": 9536.937,
+      "interactive": 9867.524,
+      "click": 330.568,
+      "scroll": 264.527,
+      "rssMiB": 1108.4,
+      "jitCompiled": 1184
+    },
+    {
+      "round": 1,
+      "app": "luakit",
+      "mapped": 5660.447,
+      "paint": 6533.578,
+      "interactive": 6605.904,
+      "click": 72.308,
+      "scroll": 36.616,
+      "rssMiB": 797.6,
+      "jitCompiled": 1359
+    },
+    {
+      "round": 2,
+      "app": "luakit",
+      "mapped": 6205.741,
+      "paint": 7166.155,
+      "interactive": 7267.087,
+      "click": 100.906,
+      "scroll": 46.47,
+      "rssMiB": 770.5,
+      "jitCompiled": 1329
+    },
+    {
+      "round": 2,
+      "app": "chromium",
+      "mapped": 7512.082,
+      "paint": 9851.637,
+      "interactive": 10169.306,
+      "click": 317.651,
+      "scroll": 237.924,
+      "rssMiB": 1064.2,
+      "jitCompiled": 1212
+    },
+    {
+      "round": 3,
+      "app": "chromium",
+      "mapped": 7588.077,
+      "paint": 10407.328,
+      "interactive": 10740.05,
+      "click": 332.697,
+      "scroll": 322.613,
+      "rssMiB": 1055.2,
+      "jitCompiled": 1167
+    },
+    {
+      "round": 3,
+      "app": "luakit",
+      "mapped": 6408.101,
+      "paint": 7469.26,
+      "interactive": 7547.255,
+      "click": 77.97,
+      "scroll": 42.052,
+      "rssMiB": 784.8,
+      "jitCompiled": 1341
+    },
+    {
+      "round": 4,
+      "app": "luakit",
+      "mapped": 5965.583,
+      "paint": 6854.359,
+      "interactive": 6922.135,
+      "click": 67.753,
+      "scroll": 35.699,
+      "rssMiB": 764.5,
+      "jitCompiled": 1372
+    },
+    {
+      "round": 4,
+      "app": "chromium",
+      "mapped": 8218.138,
+      "paint": 10492.094,
+      "interactive": 10811.207,
+      "click": 319.091,
+      "scroll": 187.348,
+      "rssMiB": 1024.6,
+      "jitCompiled": 1184
+    },
+    {
+      "round": 5,
+      "app": "chromium",
+      "mapped": 7588.368,
+      "paint": 10206.999,
+      "interactive": 10559.696,
+      "click": 352.675,
+      "scroll": 254.447,
+      "rssMiB": 1079.1,
+      "jitCompiled": 1177
+    },
+    {
+      "round": 5,
+      "app": "luakit",
+      "mapped": 5928.015,
+      "paint": 6809.437,
+      "interactive": 6892.381,
+      "click": 82.921,
+      "scroll": 48.934,
+      "rssMiB": 770.9,
+      "jitCompiled": 1315
+    }
+  ],
+  "warmMedians": {
+    "luakit": {
+      "mapped": 5965.583,
+      "paint": 6854.359,
+      "interactive": 6922.135,
+      "click": 77.97,
+      "scroll": 42.052,
+      "rssMiB": 770.9,
+      "jitCompiled": 1341
+    },
+    "chromium": {
+      "mapped": 7588.077,
+      "paint": 10206.999,
+      "interactive": 10559.696,
+      "click": 330.568,
+      "scroll": 254.447,
+      "rssMiB": 1064.2,
+      "jitCompiled": 1184
+    }
+  }
+}

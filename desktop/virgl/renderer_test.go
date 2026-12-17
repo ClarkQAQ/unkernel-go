@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"image"
 	"image/color"
 	"os"
 	"testing"
@@ -14,7 +15,8 @@ import (
 	"unkernel/internal/testassets"
 )
 
-func TestNativeVirgl(t *testing.T) {
+func testTexture(t testing.TB, width, height uint32) (*Renderer, func(uint32, uint32, []uint32, []byte)) {
+	t.Helper()
 	if os.Getenv("UNKERNEL_GPU_HARDWARE") != "1" {
 		t.Skip("set UNKERNEL_GPU_HARDWARE=1 for a native GPU")
 	}
@@ -22,18 +24,7 @@ func TestNativeVirgl(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	defer r.Close()
-	name, e := r.Name(t.Context())
-	if name == "" || e != nil {
-		t.Fatalf("renderer %q: %v", name, e)
-	}
-	for id, n := range map[uint32]int{1: 308, 2: 1408} {
-		b, v, e := r.Capset(t.Context(), id)
-		if e != nil || len(b) != n || v != id {
-			t.Fatalf("capset %d: version=%d, bytes=%d, %v", id, v, len(b), e)
-		}
-	}
-	t.Log(name)
+	t.Cleanup(func() { r.Close() })
 	submit := func(op, context uint32, words []uint32, payload []byte) {
 		t.Helper()
 		cmd := make([]byte, 24+4*len(words))
@@ -48,8 +39,57 @@ func TestNativeVirgl(t *testing.T) {
 		}
 	}
 	submit(0x200, 1, make([]uint32, 18), nil)
-	submit(0x204, 1, []uint32{77, 2, 2, 10, 4, 4, 1, 1, 0, 0, 0}, nil)
+	submit(0x204, 1, []uint32{77, 2, 2, 10, width, height, 1, 1, 0, 0, 0}, nil)
 	submit(0x202, 1, []uint32{77}, nil)
+	return r, submit
+}
+
+func BenchmarkWaylandReadback(b *testing.B) {
+	const w, h = 1280, 800
+	r, submit := testTexture(b, w, h)
+	ref := wayland.GPURef{ID: 77, Width: w, Height: h, Stride: w * 4, Format: 0x34325258}
+	dst := image.NewRGBA(image.Rect(0, 0, w, h))
+	submit(0x205, 1, []uint32{0, 0, 0, w, h, 1, 0, 0, 77, 0, w * 4, w * h * 4}, dst.Pix)
+	for _, region := range []image.Rectangle{dst.Rect, image.Rect(50, 50, 818, 550), image.Rect(60, 60, 124, 124)} {
+		b.Run(fmt.Sprintf("%dx%d", region.Dx(), region.Dy()), func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				if err := r.ReadWayland(ref, dst, region); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func TestNativeVirgl(t *testing.T) {
+	r, submit := testTexture(t, 4, 4)
+	name, e := r.Name(t.Context())
+	if name == "" || e != nil {
+		t.Fatalf("renderer %q: %v", name, e)
+	}
+	for id, n := range map[uint32]int{1: 308, 2: 1408} {
+		b, v, e := r.Capset(t.Context(), id)
+		if e != nil || len(b) != n || v != id {
+			t.Fatalf("capset %d: version=%d, bytes=%d, %v", id, v, len(b), e)
+		}
+	}
+	t.Log(name)
+	ctx := t.Context()
+	if err := r.run(ctx, func(s *session) error {
+		p := heapAlloc(ctx, s.m, 8)
+		defer wasmCall(ctx, s.m, "free", uint64(p))
+		clear(heap(s.m, uint64(p), 8))
+		s.d.invoke(ctx, s.m, "glGetFloatv", []uint64{0x846d, uint64(p)})
+		lo, _ := s.m.Memory().ReadFloat32Le(p)
+		hi, _ := s.m.Memory().ReadFloat32Le(p + 4)
+		if !(lo > 0 && lo <= 1 && hi >= 1) {
+			return fmt.Errorf("invalid GLES point size range [%g, %g]", lo, hi)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
 	tx := []uint32{0, 0, 0, 4, 4, 1, 0, 0, 77, 0, 16, 64}
 	pixels := make([]byte, 64)
 	for i := range pixels {
@@ -65,7 +105,8 @@ func TestNativeVirgl(t *testing.T) {
 		t.Fatalf("GPU readback %x, want %x", got, pixels)
 	}
 	// A cropped, vertically inverted XRGB DMA-BUF on padded 16-byte rows.
-	frame := r.WaylandFrame(wayland.GPURef{ID: 77, Width: 2, Height: 2, Format: 0x34325258, Offset: 20, Stride: 16, Flags: 1})
+	ref := wayland.GPURef{ID: 77, Width: 2, Height: 2, Format: 0x34325258, Offset: 20, Stride: 16, Flags: 1}
+	frame := r.WaylandFrame(ref)
 	if frame == nil {
 		t.Fatal("missing Wayland frame")
 	}
@@ -77,6 +118,23 @@ func TestNativeVirgl(t *testing.T) {
 				t.Fatalf("Wayland pixel (%d,%d) = %v, want %v", x, y, got, want)
 			}
 		}
+	}
+	partial := image.NewRGBA(frame.Bounds())
+	if err := r.ReadWayland(ref, partial, image.Rect(1, 0, 2, 1)); err != nil {
+		t.Fatal(err)
+	}
+	if partial.At(1, 0) != frame.At(1, 0) || partial.RGBAAt(0, 0).A != 0 || partial.RGBAAt(1, 1).A != 0 {
+		t.Fatal("incorrect partial read of inverted buffer")
+	}
+	ref.Flags = 0
+	if err := r.ReadWayland(ref, partial, image.Rect(0, 1, 2, 2)); err != nil {
+		t.Fatal(err)
+	}
+	if partial.At(0, 1) != frame.At(0, 0) || partial.At(1, 1) != frame.At(1, 0) {
+		t.Fatal("incorrect partial read of upright buffer")
+	}
+	if err := r.ReadWayland(ref, partial, image.Rect(1, 0, 3, 1)); err == nil {
+		t.Fatal("accepted out-of-bounds damage")
 	}
 }
 

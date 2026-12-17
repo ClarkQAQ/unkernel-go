@@ -1,0 +1,201 @@
+{
+  "platform": "darwin/arm64",
+  "hardware": "Apple M5 Pro",
+  "executable": "37d8f135e75df6685336bb9760011d8f4ade8748a3e20bbfe5862d86ef1ef92b",
+  "assets": {
+    "alpine.erofs": "dc82c43f120ba8e0ff9444dc80da489519c8e97fcd9c979b99630e12f297046a",
+    "mesa-virgl.tar.gz": "3c8fb33c25e88d4358611d4b1fb13d5505d03814429188fbc5baa7e46ea87bec",
+    "unkernel-smp.wasm": "eb96c54d2a0bc77cf40681dd35ba35fab7f95b76a37b3678c8702f0ef27b05ea",
+    "unkernel.wasm": "d22b3b9da315ac1ac3f4553eb3df3b9f3387d5ca4d62182189722f44e3f1085e",
+    "virgl.wasm": "8d0fa5ff9ac7c9360f82fd3d88b530e2d9510076d0d6fef0a7ff2cb344d35979"
+  },
+  "cold": {
+    "off": {
+      "elapsedMs": 259.97,
+      "cpuSeconds": 2.67,
+      "rssMiB": 457.4
+    },
+    "software": {
+      "elapsedMs": 247.11,
+      "cpuSeconds": 2.42,
+      "rssMiB": 457.3
+    },
+    "auto": {
+      "elapsedMs": 464.96,
+      "cpuSeconds": 2.92,
+      "rssMiB": 465.9
+    }
+  },
+  "rounds": [
+    {
+      "software": {
+        "elapsedMs": 92.57,
+        "cpuSeconds": 0.14,
+        "rssMiB": 110.4
+      },
+      "auto": {
+        "elapsedMs": 208.42,
+        "cpuSeconds": 0.27,
+        "rssMiB": 196.3
+      },
+      "off": {
+        "elapsedMs": 92.79,
+        "cpuSeconds": 0.14,
+        "rssMiB": 111.4
+      }
+    },
+    {
+      "auto": {
+        "elapsedMs": 212.31,
+        "cpuSeconds": 0.28,
+        "rssMiB": 194.8
+      },
+      "off": {
+        "elapsedMs": 91.21,
+        "cpuSeconds": 0.14,
+        "rssMiB": 110.2
+      },
+      "software": {
+        "elapsedMs": 93.61,
+        "cpuSeconds": 0.14,
+        "rssMiB": 111.2
+      }
+    },
+    {
+      "off": {
+        "elapsedMs": 91.19,
+        "cpuSeconds": 0.13,
+        "rssMiB": 110.3
+      },
+      "software": {
+        "elapsedMs": 91.78,
+        "cpuSeconds": 0.14,
+        "rssMiB": 109.8
+      },
+      "auto": {
+        "elapsedMs": 204.77,
+        "cpuSeconds": 0.27,
+        "rssMiB": 195.8
+      }
+    },
+    {
+      "software": {
+        "elapsedMs": 91.4,
+        "cpuSeconds": 0.14,
+        "rssMiB": 109.1
+      },
+      "auto": {
+        "elapsedMs": 203.97,
+        "cpuSeconds": 0.27,
+        "rssMiB": 192.1
+      },
+      "off": {
+        "elapsedMs": 93.02,
+        "cpuSeconds": 0.14,
+        "rssMiB": 108.8
+      }
+    },
+    {
+      "auto": {
+        "elapsedMs": 210.14,
+        "cpuSeconds": 0.27,
+        "rssMiB": 189.0
+      },
+      "off": {
+        "elapsedMs": 91.01,
+        "cpuSeconds": 0.14,
+        "rssMiB": 109.7
+      },
+      "software": {
+        "elapsedMs": 94.75,
+        "cpuSeconds": 0.15,
+        "rssMiB": 110.8
+      }
+    },
+    {
+      "off": {
+        "elapsedMs": 90.47,
+        "cpuSeconds": 0.14,
+        "rssMiB": 108.7
+      },
+      "software": {
+        "elapsedMs": 92.32,
+        "cpuSeconds": 0.14,
+        "rssMiB": 110.5
+      },
+      "auto": {
+        "elapsedMs": 209.14,
+        "cpuSeconds": 0.27,
+        "rssMiB": 190.7
+      }
+    },
+    {
+      "software": {
+        "elapsedMs": 90.83,
+        "cpuSeconds": 0.13,
+        "rssMiB": 109.5
+      },
+      "auto": {
+        "elapsedMs": 196.37,
+        "cpuSeconds": 0.26,
+        "rssMiB": 188.0
+      },
+      "off": {
+        "elapsedMs": 92.38,
+        "cpuSeconds": 0.14,
+        "rssMiB": 108.8
+      }
+    },
+    {
+      "auto": {
+        "elapsedMs": 198.04,
+        "cpuSeconds": 0.25,
+        "rssMiB": 188.0
+      },
+      "off": {
+        "elapsedMs": 89.2,
+        "cpuSeconds": 0.13,
+        "rssMiB": 109.6
+      },
+      "software": {
+        "elapsedMs": 89.77,
+        "cpuSeconds": 0.13,
+        "rssMiB": 111.0
+      }
+    },
+    {
+      "off": {
+        "elapsedMs": 88.85,
+        "cpuSeconds": 0.13,
+        "rssMiB": 108.7
+      },
+      "software": {
+        "elapsedMs": 92.15,
+        "cpuSeconds": 0.14,
+        "rssMiB": 116.3
+      },
+      "auto": {
+        "elapsedMs": 199.24,
+        "cpuSeconds": 0.26,
+        "rssMiB": 187.4
+      }
+    }
+  ],
+  "warmMedians": {
+    "off": {
+      "elapsedMs": 91.19,
+      "cpuSeconds": 0.14,
+      "rssMiB": 109.6
+    },
+    "software": {
+      "elapsedMs": 92.15,
+      "cpuSeconds": 0.14,
+      "rssMiB": 110.5
+    },
+    "auto": {
+      "elapsedMs": 204.77,
+      "cpuSeconds": 0.27,
+      "rssMiB": 190.7
+    }
+  }
+}

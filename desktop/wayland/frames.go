@@ -153,8 +153,11 @@ func (c *Compositor) message(b []byte) error {
 }
 func sizeOK(w, h int) bool { return w > 0 && h > 0 && int64(w) <= int64(256<<20)/4/int64(h) }
 func (s *surface) buffer(w, h int) *image.RGBA {
+	s.GPU = false
+	s.damage = image.Rectangle{}
 	if s.img == nil || s.Width != w || s.Height != h {
 		s.img = image.NewRGBA(image.Rect(0, 0, w, h))
+		s.damage = s.img.Rect
 	}
 	s.Width = w
 	s.Height = h
@@ -199,6 +202,7 @@ func (c *Compositor) copyBuffer(b []byte) error {
 		if x < 0 || y < 0 || rw <= 0 || rh <= 0 || rw > w-x || rh > h-y || len(pixels) < 4*rw*rh {
 			return badFrame
 		}
+		s.damage = s.damage.Union(image.Rect(x, y, x+rw, y+rh))
 		for row := 0; row < rh; row++ {
 			copy(dst.Pix[dst.PixOffset(x, y+row):], pixels[:4*rw])
 			pixels = pixels[4*rw:]
@@ -224,22 +228,26 @@ func (c *Compositor) commit(ptr uint32, n int) error {
 	}
 	id := ID{words[0], words[1]}
 	serial := words[2]
+	count := words[4]
+	if uint64(count)*16 > 256<<20 {
+		return badFrame
+	}
+	rects, ok := c.mod.Memory().Read(notice+56, count*16)
+	if !ok {
+		return badFrame
+	}
 	var pe error
 	switch words[3] {
 	case 1:
-		pe = c.commitSHM(id, words, notice)
+		pe = c.commitSHM(id, words, rects)
 	case 2, 3:
-		if c.cfg.ResolveGPU != nil {
-			ref := GPURef{ID: uint64(words[5]), Width: words[6], Height: words[7], Format: words[8], Flags: words[9], Offset: words[10], Stride: words[11], Modifier: uint64(words[13])<<32 | uint64(words[12])}
-			if words[3] == 3 {
-				ref = GPURef{External: true, ID: uint64(words[6])<<32 | uint64(words[5]), Width: words[7], Height: words[8], Format: words[9], Flags: words[10]}
-			}
-			if img := c.cfg.ResolveGPU(ref); img != nil && sizeOK(int(ref.Width), int(ref.Height)) {
-				s := c.get(id)
-				dst := s.buffer(int(ref.Width), int(ref.Height))
-				draw.Draw(dst, dst.Rect, img, img.Bounds().Min, draw.Src)
-				pe = c.presented(s)
-			}
+		ref := GPURef{ID: uint64(words[5]), Width: words[6], Height: words[7], Format: words[8], Flags: words[9], Offset: words[10], Stride: words[11], Modifier: uint64(words[13])<<32 | uint64(words[12])}
+		if words[3] == 3 {
+			ref = GPURef{External: true, ID: uint64(words[6])<<32 | uint64(words[5]), Width: words[7], Height: words[8], Format: words[9], Flags: words[10]}
+		}
+		s := c.get(id)
+		if pe = c.readGPU(s, ref, rects); pe == nil {
+			pe = c.presented(s)
 		}
 	}
 	if pe != nil {
@@ -248,7 +256,52 @@ func (c *Compositor) commit(ptr uint32, n int) error {
 	_, e = c.call("commit_ack", uint64(id.Conn), uint64(serial))
 	return e
 }
-func (c *Compositor) commitSHM(id ID, words [14]uint32, notice uint32) error {
+
+func damageRect(p []byte) image.Rectangle {
+	x, y := int(int32(le.Uint32(p))), int(int32(le.Uint32(p[4:])))
+	w, h := int(int32(le.Uint32(p[8:]))), int(int32(le.Uint32(p[12:])))
+	return image.Rect(x, y, x+w, y+h)
+}
+
+func (c *Compositor) readGPU(s *surface, ref GPURef, rects []byte) error {
+	w, h := int(ref.Width), int(ref.Height)
+	if !sizeOK(w, h) {
+		return badFrame
+	}
+	wasGPU := s.GPU
+	dst := s.buffer(w, h)
+	if c.cfg.ReadGPU != nil {
+		// A new surface, a switch from SHM, or a failed read needs a full frame.
+		if !wasGPU || len(rects) == 0 {
+			s.damage = dst.Rect
+		}
+		for len(rects) >= 16 && s.damage != dst.Rect {
+			s.damage = s.damage.Union(damageRect(rects).Intersect(dst.Rect))
+			rects = rects[16:]
+		}
+		if !s.damage.Empty() {
+			if err := c.cfg.ReadGPU(ref, dst, s.damage); err != nil {
+				s.img = nil
+				return err
+			}
+		}
+	} else {
+		if c.cfg.ResolveGPU == nil {
+			return badFrame
+		}
+		img := c.cfg.ResolveGPU(ref)
+		if img == nil {
+			s.img = nil
+			return badFrame
+		}
+		draw.Draw(dst, dst.Rect, img, img.Bounds().Min, draw.Src)
+		s.damage = dst.Rect
+	}
+	s.GPU = true
+	return nil
+}
+
+func (c *Compositor) commitSHM(id ID, words [14]uint32, rects []byte) error {
 	f := c.handles[ID{id.Conn, words[5]}]
 	if f == nil {
 		return errors.New("missing kwshm handle")
@@ -265,14 +318,6 @@ func (c *Compositor) commitSHM(id ID, words [14]uint32, notice uint32) error {
 	if int64(h)*int64(stride) > info.Size-base {
 		return io.ErrUnexpectedEOF
 	}
-	count := words[4]
-	if uint64(count)*16 > 256<<20 {
-		return badFrame
-	}
-	rects, ok := c.mod.Memory().Read(notice+56, count*16)
-	if !ok {
-		return badFrame
-	}
 	s := c.get(id)
 	isNew := s.img == nil || s.Width != w || s.Height != h
 	dst := s.buffer(w, h)
@@ -282,9 +327,14 @@ func (c *Compositor) commitSHM(id ID, words [14]uint32, notice uint32) error {
 		if r.Empty() {
 			return nil
 		}
-		for y := r.Min.Y; y < r.Max.Y; y++ {
+		s.damage = s.damage.Union(r)
+		rows := 1
+		if r.Dx()*4 == stride && stride == dst.Stride {
+			rows = r.Dy()
+		}
+		for y := r.Min.Y; y < r.Max.Y; y += rows {
 			at := dst.PixOffset(r.Min.X, y)
-			row := dst.Pix[at : at+r.Dx()*4]
+			row := dst.Pix[at : at+r.Dx()*4*rows]
 			if _, e := f.ReadAt(row, base+int64(y)*int64(stride)+int64(r.Min.X)*4); e != nil {
 				return e
 			}
@@ -300,11 +350,9 @@ func (c *Compositor) commitSHM(id ID, words [14]uint32, notice uint32) error {
 	if isNew {
 		e = apply(dst.Rect)
 	} else {
-		for i := uint32(0); i < count && e == nil; i++ {
-			p := rects[16*i:]
-			x, y := int(int32(le.Uint32(p))), int(int32(le.Uint32(p[4:])))
-			rw, rh := int(int32(le.Uint32(p[8:]))), int(int32(le.Uint32(p[12:])))
-			e = apply(image.Rect(x, y, x+rw, y+rh))
+		for len(rects) >= 16 && e == nil {
+			e = apply(damageRect(rects))
+			rects = rects[16:]
 		}
 	}
 	if e != nil {

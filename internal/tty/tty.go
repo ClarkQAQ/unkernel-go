@@ -180,7 +180,8 @@ func open(ctx context.Context, h *vsock.Host, b []byte, features uint32) (*vsock
 	defer cancel()
 	var err error
 	var conn *vsock.Conn
-	for {
+	// The vsock driver is ready before kwtty listens. Retry quickly during boot.
+	for delay := 5 * time.Millisecond; ; delay = min(delay+5*time.Millisecond, 100*time.Millisecond) {
 		conn, err = h.Dial(openCtx, 1022)
 		if err == nil {
 			break
@@ -191,7 +192,7 @@ func open(ctx context.Context, h *vsock.Host, b []byte, features uint32) (*vsock
 		select {
 		case <-openCtx.Done():
 			return nil, opened{}, openCtx.Err()
-		case <-time.After(100 * time.Millisecond):
+		case <-time.After(delay):
 		}
 	}
 	stopOpen := context.AfterFunc(openCtx, func() { conn.Close() })
@@ -412,6 +413,24 @@ func (i *input) Close() error {
 }
 
 func Exec(ctx context.Context, h *vsock.Host, o Options, stdin []byte) (Result, error) {
+	return exec(ctx, h, o, func(w io.Writer) error {
+		_, _ = w.Write(stdin)
+		return nil
+	})
+}
+
+// ExecReader streams a driver archive without keeping its expanded bytes in memory.
+func ExecReader(ctx context.Context, h *vsock.Host, o Options, stdin io.Reader) (Result, error) {
+	return exec(ctx, h, o, func(w io.Writer) error {
+		if stdin == nil {
+			return nil
+		}
+		_, err := io.Copy(w, stdin)
+		return err
+	})
+}
+
+func exec(ctx context.Context, h *vsock.Host, o Options, input func(io.Writer) error) (Result, error) {
 	o.PTY = false
 	p, err := Spawn(ctx, h, o)
 	if err != nil {
@@ -422,11 +441,17 @@ func Exec(ctx context.Context, h *vsock.Host, o Options, stdin []byte) (Result, 
 	var wg sync.WaitGroup
 	wg.Go(func() { io.Copy(&stdout, p.Stdout) })
 	wg.Go(func() { io.Copy(&stderr, p.Stderr) })
-	wg.Go(func() { p.Stdin.Write(stdin); p.Stdin.Close() })
+	var inputErr error
+	wg.Go(func() {
+		inputErr = input(p.Stdin)
+		p.Stdin.Close()
+	})
 	exit, err := p.Wait()
 	wg.Wait()
 	if ctx.Err() != nil {
 		err = ctx.Err()
+	} else if err == nil && exit.ExitCode == 0 {
+		err = inputErr
 	}
 	return Result{stdout.Bytes(), stderr.Bytes(), exit.ExitCode, exit.Signal}, err
 }

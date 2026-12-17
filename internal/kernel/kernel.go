@@ -54,7 +54,6 @@ type VM struct {
 	input                  bytes.Buffer
 	bootFiles              map[uint32]int
 	argv                   [][]byte
-	parked                 map[uint64]chan uint64
 	mu                     sync.Mutex
 	tasks                  sync.WaitGroup
 	done                   chan struct{}
@@ -102,7 +101,7 @@ func Start(ctx context.Context, cfg Config) (v *VM, err error) {
 		cfg.Stderr = cfg.Stdout
 	}
 	c, cancel := context.WithCancel(ctx)
-	k := &VM{ctx: c, cancel: cancel, cfg: cfg, start: time.Now(), wake: make(chan struct{}, 1), done: make(chan struct{}), bootFiles: map[uint32]int{}, parked: map[uint64]chan uint64{}}
+	k := &VM{ctx: c, cancel: cancel, cfg: cfg, start: time.Now(), wake: make(chan struct{}, 1), done: make(chan struct{}), bootFiles: map[uint32]int{}}
 	defer func() {
 		if err != nil {
 			cancel()
@@ -172,7 +171,7 @@ func Start(ctx context.Context, cfg Config) (v *VM, err error) {
 	}
 	k.irqAddr = uint32(g.Get())
 	k.cores = make([]*cpuState, cfg.CPUs)
-	k.cores[0] = &cpuState{module: k.mod, parked: k.parked, jit: &k.jit}
+	k.cores[0] = &cpuState{module: k.mod, parked: map[uint64]chan uint64{}, jit: &k.jit}
 	if end := k.mod.ExportedGlobal("_end"); end != nil && end.Get()+(32<<20)+uint64(len(cfg.Initrd)) > uint64(cfg.MemoryMiB)<<20 {
 		return nil, errors.New("not enough guest memory for the kernel and initrd")
 	}
@@ -202,6 +201,11 @@ func Start(ctx context.Context, cfg Config) (v *VM, err error) {
 		k.tasks.Wait()
 		if c.Err() != nil {
 			k.finish(0, c.Err())
+		}
+		for _, cpu := range k.cores {
+			if cpu != nil {
+				cpu.jit.shutdown(context.Background())
+			}
 		}
 		k.engine.close(context.Background())
 		close(k.done)
@@ -257,9 +261,13 @@ var stackDiscarded = sys.NewExitError(0xfffffffc)
 
 func (k *VM) switchTo(cpu *cpuState, a []uint64) uint64 {
 	prev, next := a[0], a[1]
-	wait := make(chan uint64, 1)
+	var wait chan uint64
 	k.mu.Lock()
 	if a[3] == 0 {
+		wait, cpu.resume = cpu.resume, nil
+		if wait == nil {
+			wait = make(chan uint64, 1)
+		}
 		cpu.parked[prev] = wait
 	}
 	old, ok := cpu.parked[next]
@@ -284,6 +292,9 @@ func (k *VM) switchTo(cpu *cpuState, a []uint64) uint64 {
 		if !ok {
 			panic(stackDiscarded)
 		}
+		// Only the running task owns this vCPU. Reuse its drained channel
+		// on the next switch, never one closed by wasm_stack_drop.
+		cpu.resume = wait
 		return id
 	case <-k.ctx.Done():
 		panic(stackDiscarded)

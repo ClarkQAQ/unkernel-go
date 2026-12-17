@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>WebGL test</title>
+<canvas width="64" height="64" style="width:100%;height:90vh"></canvas>
+<script>
+addEventListener('error', () => {
+    document.querySelector('canvas').remove();
+    document.body.style.background = '#e64923';
+});
+const gl = document.querySelector('canvas').getContext('webgl');
+if (!gl) throw Error('WebGL unavailable');
+const program = gl.createProgram();
+function attach(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+}
+attach(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }');
+attach(gl.FRAGMENT_SHADER, 'precision mediump float; void main() { gl_FragColor = vec4(.2, .8, .4, 1.); }');
+gl.linkProgram(program);
+if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+const p = gl.getAttribLocation(program, 'p');
+gl.enableVertexAttribArray(p);
+gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+gl.drawArrays(gl.TRIANGLES, 0, 3);
+const pixel = new Uint8Array(4);
+gl.readPixels(32, 32, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+if (gl.getError() !== gl.NO_ERROR || pixel.join() !== '51,204,102,255') {
+    throw Error('WebGL readback failed');
+}
+</script>

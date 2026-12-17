@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+unset DISPLAY
+echo "$WAYLAND_DISPLAY $LABWC_PID" > "$XDG_RUNTIME_DIR/window-session"
+exec 2>"$XDG_RUNTIME_DIR/window-shell.log"
+swaybg -c '#283c54' -i /etc/xdg/labwc/wallpaper.svg -m fill &
+rime="$HOME/.local/share/fcitx5/rime"
+if [ ! -e "$rime/installation.yaml" ]; then
+    cp /etc/xdg/labwc/rime-installation.yaml "$rime/installation.yaml"
+    echo "installation_id: $(cat /proc/sys/kernel/random/uuid)" >> "$rime/installation.yaml"
+    # Use the prebuilt dictionaries on first launch, with a per-session identity.
+    touch -r "$rime/user.yaml" "$rime/installation.yaml" "$rime"
+fi
+fcitx5 -d --verbose '*=3'
+foot --server --log-no-syslog &
+exec lavalauncher -c /etc/xdg/labwc/dock.conf

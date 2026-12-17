@@ -60,6 +60,7 @@ func run(args []string) int {
 	var cfg unkernel.Config
 	var m mounts
 	fs.IntVar(&cfg.MemoryMiB, "memory", 0, "guest RAM in MiB")
+	fs.Var(&cfg.GPUMode, "renderer", "guest GPU: auto, virgl, software or off")
 	fs.IntVar(&cfg.CPUs, "cpus", 0, "guest vCPUs")
 	fs.StringVar(&cfg.DataFile, "disk", "", "persistent sparse ext4 image")
 	fs.StringVar(&cfg.DataDir, "disk-dir", "", "persistent directory of disk extents")

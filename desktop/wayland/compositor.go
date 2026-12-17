@@ -7,10 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"image/draw"
 	"io"
 	"math"
 	"net"
-	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -45,10 +45,12 @@ type Surface struct {
 	Root, Parent                                         uint32
 	X, Y, Z, Width, Height, Scale, ViewWidth, ViewHeight int
 	Generation                                           uint64
+	GPU                                                  bool // the last frame came from a GPU buffer
 }
 type surface struct {
 	Surface
-	img *image.RGBA
+	img    *image.RGBA
+	damage image.Rectangle
 }
 type GPURef struct {
 	External                                     bool
@@ -60,7 +62,9 @@ type Config struct {
 	// GPUKind is a bitmask: 1 accepts virtgpu and 2 accepts external buffers.
 	GPUKind    uint32
 	ResolveGPU func(GPURef) image.Image
-	Logf       func(string, ...any)
+	// ReadGPU copies the damaged pixels into a compositor-owned buffer before ACK.
+	ReadGPU func(GPURef, *image.RGBA, image.Rectangle) error
+	Logf    func(string, ...any)
 }
 type Compositor struct {
 	ctx      context.Context
@@ -71,6 +75,7 @@ type Compositor struct {
 	cfg      Config
 	engine   wazero.Runtime
 	mod      api.Module
+	exports  map[string]api.Function
 	mu       sync.Mutex
 	conn     net.Conn
 	txErr    error
@@ -116,6 +121,7 @@ func Serve(ctx context.Context, l net.Listener, shared *shm.Device, cfg Config, 
 		c.engine.Close(context.Background())
 		return nil, e
 	}
+	c.exports = make(map[string]api.Function)
 	go c.serve()
 	return c, nil
 }
@@ -148,7 +154,7 @@ func (c *Compositor) serve() {
 			_, e = c.call("desktop_size", uint64(c.cfg.Width), uint64(c.cfg.Height))
 		}
 		gpu := c.cfg.GPUKind
-		if c.cfg.ResolveGPU == nil {
+		if c.cfg.ResolveGPU == nil && c.cfg.ReadGPU == nil {
 			gpu = 0
 		}
 		if e == nil {
@@ -241,15 +247,35 @@ func (c *Compositor) Surfaces() []Surface {
 	return out
 }
 func (c *Compositor) Frame(id ID) *image.RGBA {
+	img, _ := c.FrameSince(id, 0)
+	return img
+}
+
+// FrameSince returns an independent copy of the pixels changed since generation.
+// The rectangle is in surface coordinates. Missing a commit requires a full
+// refresh. A nil image means no work, and generation zero means no surface.
+func (c *Compositor) FrameSince(id ID, generation uint64) (*image.RGBA, uint64) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	s := c.surfaces[id]
 	if s == nil || s.img == nil {
-		return nil
+		return nil, 0
 	}
-	img := *s.img
-	img.Pix = slices.Clone(img.Pix)
-	return &img
+	rect := s.img.Rect
+	if generation != 0 {
+		if generation == s.Generation {
+			return nil, generation
+		}
+		if generation+1 == s.Generation {
+			rect = s.damage
+			if rect.Empty() {
+				return nil, s.Generation
+			}
+		}
+	}
+	img := image.NewRGBA(rect)
+	draw.Draw(img, rect, s.img, rect.Min, draw.Src)
+	return img, s.Generation
 }
 func (c *Compositor) get(id ID) *surface {
 	s := c.surfaces[id]
@@ -264,7 +290,16 @@ func (c *Compositor) call(name string, args ...uint64) (uint32, error) {
 	if c.conn == nil {
 		return 0, net.ErrClosed
 	}
-	r, e := c.mod.ExportedFunction("wland_"+name).Call(c.ctx, args...)
+	// Callers hold mu. Reuse each export's Wasm stack across frames.
+	f := c.exports[name]
+	if f == nil {
+		f = c.mod.ExportedFunction("wland_" + name)
+		if f == nil {
+			return 0, fmt.Errorf("missing wland_%s export", name)
+		}
+		c.exports[name] = f
+	}
+	r, e := f.Call(c.ctx, args...)
 	if e != nil {
 		return 0, e
 	}

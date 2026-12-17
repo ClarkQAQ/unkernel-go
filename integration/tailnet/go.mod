@@ -68,3 +68,5 @@ require (
 replace unkernel => ../..
 
 replace unkernel/network/tailnet => ../../network/tailnet
+
+replace github.com/tetratelabs/wazero => ../../pkg/wazero

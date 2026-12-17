@@ -1,0 +1,8 @@
+<openbox_menu>
+  <menu id="root-menu">
+    <item label="终端"><action name="Execute" command="window-launch foot new" /></item>
+    <item label="Firefox"><action name="Execute" command="window-launch firefox" /></item>
+    <separator />
+    <item label="退出桌面"><action name="Execute" command="window-session stop" /></item>
+  </menu>
+</openbox_menu>

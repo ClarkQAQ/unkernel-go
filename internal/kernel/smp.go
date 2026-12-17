@@ -17,6 +17,7 @@ type cpuState struct {
 	forkCalls sync.Pool
 	id        int
 	module    api.Module
+	resume    chan uint64
 	parked    map[uint64]chan uint64
 	jit       *jitHost
 }

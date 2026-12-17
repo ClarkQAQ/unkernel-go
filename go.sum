@@ -56,8 +56,6 @@ github.com/stretchr/testify v1.7.5 h1:s5PTfem8p8EbKQOctVV53k6jCJt3UX4IEJzwh+C324
 github.com/stretchr/testify v1.7.5/go.mod h1:yNjHg4UonilssWZ8iaSj1OCr/vHnekPRkoO+kdMU+MU=
 github.com/telesma-app/ble v0.2.1 h1:JxH37Qhw7KhYBPkS+qoeI9+/KLGwufiIryy1GzmI5Jo=
 github.com/telesma-app/ble v0.2.1/go.mod h1:xu5bM3ItabRVj+FuIXU4qPKbeXihzn/2f1QIvrelkic=
-github.com/tetratelabs/wazero v1.12.0 h1:DuWcpNu/FzgEXgGBDp8J1Spc+CWOvvtvVyjKlaZopYU=
-github.com/tetratelabs/wazero v1.12.0/go.mod h1:LvKtzl2RqO4gyF27BiXU+nKAjcV8f38U+kP/q2vgxh0=
 github.com/tinygo-org/cbgo v0.1.0 h1:CA3AmEXsOOW+i7Rl1sPRUeYpGTUhP7T7C0Kp7MlmOiY=
 github.com/tinygo-org/cbgo v0.1.0/go.mod h1:FruLOLNWPVyKyydTExa3RiPBjlAiorVsfRizhv4evoM=
 github.com/tinygo-org/pio v0.3.0 h1:opEnOtw58KGB4RJD3/n/Rd0/djYGX3DeJiXLI6y/yDI=

@@ -1,0 +1,25 @@
+#!/bin/sh
+app=$1
+mode=${2:-}
+if [ "$mode" != new ] && wlrctl toplevel focus "app_id:$app"; then
+    exit 0
+fi
+case "$app" in
+    foot)
+        if [ -S "$XDG_RUNTIME_DIR/foot-$WAYLAND_DISPLAY.sock" ]; then
+            set -- footclient --app-id=foot
+        else
+            set -- foot
+        fi
+        ;;
+    firefox)
+        if [ "$mode" = new ] && wlrctl toplevel find app_id:firefox; then
+            exec firefox --new-window about:blank
+        fi
+        set -- firefox --width 1024 --height 640 about:blank
+        ;;
+esac
+if [ "$app" = foot ] && [ "$mode" = new ]; then
+    exec "$@"
+fi
+exec flock -n "$XDG_RUNTIME_DIR/$app.lock" "$@"

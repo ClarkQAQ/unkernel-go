@@ -16,21 +16,21 @@ func Install(ctx context.Context, vm *unkernel.VM) error {
 	if err != nil {
 		return fmt.Errorf("load Alpine driver archive: %w", err)
 	}
-	var mesa []byte
-	if vm.GL != nil {
-		mesa, err = bundle.Mesa.Read()
-		if err != nil {
-			return fmt.Errorf("load Alpine Mesa archive: %w", err)
-		}
-	}
-	if err := installArchive(ctx, vm, drivers); err != nil {
+	if err := installArchive(ctx, vm, drivers); err != nil || vm.GL == nil {
 		return err
 	}
-	if vm.GL != nil {
-		return installArchive(ctx, vm, mesa)
+	// Only the legacy vtest bridge needs a second, private copy of Mesa.
+	bridge, err := vm.Exec(ctx, unkernel.Command{Path: "/bin/sh", Args: []string{"-c", "test -S /tmp/.virgl_test"}, User: "root"}, nil)
+	if err != nil || bridge.ExitCode != 0 {
+		return err
 	}
-	return nil
+	mesa, err := bundle.Mesa.Read()
+	if err != nil {
+		return fmt.Errorf("load Alpine Mesa archive: %w", err)
+	}
+	return installArchive(ctx, vm, mesa)
 }
+
 func installArchive(ctx context.Context, vm *unkernel.VM, archive []byte) error {
 	r, err := vm.Exec(ctx, unkernel.Command{Path: "/bin/tar", Args: []string{"-xz", "-C", "/"}, User: "root"}, archive)
 	if err != nil {

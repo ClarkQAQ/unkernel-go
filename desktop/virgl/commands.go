@@ -50,12 +50,18 @@ func (s *session) read(ctx context.Context, id, x, y, w, h uint32, dst []byte) e
 	if w == 0 || h == 0 || len(dst) > math.MaxUint32 || uint64(w) > math.MaxUint32/uint64(h)/4 || uint64(w)*uint64(h)*4 != uint64(len(dst)) {
 		return errors.New("invalid virgl readback size")
 	}
-	p := heapAlloc(ctx, s.m, uint32(len(dst)))
+	return s.withPixels(ctx, id, x, y, w, h, func(pixels []byte) { copy(dst, pixels) })
+}
+
+// The view is valid only on the render thread, before the renderer frees it.
+func (s *session) withPixels(ctx context.Context, id, x, y, w, h uint32, use func([]byte)) error {
+	size := w * h * 4
+	p := heapAlloc(ctx, s.m, size)
 	defer wasmCall(ctx, s.m, "free", uint64(p))
 	n := int32(wasmCall(ctx, s.m, "kw_vgpu_read", uint64(id), uint64(x), uint64(y), uint64(w), uint64(h), 4, uint64(p)))
 	if n != 0 {
 		return fmt.Errorf("virgl read: %d", n)
 	}
-	copy(dst, heap(s.m, uint64(p), uint64(len(dst))))
+	use(heap(s.m, uint64(p), uint64(size)))
 	return nil
 }

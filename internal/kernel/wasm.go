@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
 )
 
@@ -119,4 +120,108 @@ func inspectImports(wasm []byte) (shared, smp bool, count, yield uint32, err err
 	}
 	err = errors.New("missing wasm import section")
 	return
+}
+
+type wasmReader struct {
+	b   []byte
+	err error
+}
+
+func (r *wasmReader) byte() byte {
+	if len(r.b) == 0 {
+		r.err = io.ErrUnexpectedEOF
+		return 0
+	}
+	v := r.b[0]
+	r.b = r.b[1:]
+	return v
+}
+func (r *wasmReader) uint() uint32 {
+	v, n := binary.Uvarint(r.b)
+	if n <= 0 || v > 1<<32-1 {
+		r.err = errors.New("invalid wasm u32")
+		r.b = nil
+		return 0
+	}
+	r.b = r.b[n:]
+	return uint32(v)
+}
+func (r *wasmReader) take(n uint32) []byte {
+	if uint64(n) > uint64(len(r.b)) {
+		r.err = io.ErrUnexpectedEOF
+		r.b = nil
+		return nil
+	}
+	v := r.b[:n]
+	r.b = r.b[n:]
+	return v
+}
+func (r *wasmReader) name() string { return string(r.take(r.uint())) }
+func (r *wasmReader) leb() {
+	for r.byte()&128 != 0 {
+	}
+}
+
+func (r *wasmReader) locals() (count uint64) {
+	for n := r.uint(); n > 0 && r.err == nil; n-- {
+		count += uint64(r.uint())
+		r.byte()
+	}
+	return count
+}
+
+func (r *wasmReader) skipImmediate(op byte) {
+	switch {
+	case op <= 1 || op == 5 || op == 11 || op == 15 || op == 26 || op == 27 || op >= 0x45 && op <= 0xc4 || op == 0xd1:
+	case op >= 2 && op <= 4 || op == 0x0c || op == 0x0d || op == 0x10 || op == 0x12 || op >= 0x20 && op <= 0x26 || op == 0x3f || op == 0x40 || op == 0x41 || op == 0x42 || op == 0xd0 || op == 0xd2:
+		r.leb()
+	case op == 14:
+		for n := r.uint(); n > 0 && r.err == nil; n-- {
+			r.leb()
+		}
+		r.leb()
+	case op == 17 || op == 19:
+		r.leb()
+		r.leb()
+	case op == 28:
+		r.take(r.uint())
+	case op >= 0x28 && op <= 0x3e:
+		r.leb()
+		r.leb()
+	case op == 0x43:
+		r.take(4)
+	case op == 0x44:
+		r.take(8)
+	case op == 0xfc:
+		s := r.uint()
+		switch {
+		case s <= 7:
+		case s == 8 || s == 10 || s == 12 || s == 14:
+			r.leb()
+			r.leb()
+		case s <= 17:
+			r.leb()
+		default:
+			r.err = fmt.Errorf("unsupported bulk opcode %d", s)
+		}
+	case op == 0xfd:
+		sub := r.uint()
+		switch {
+		case sub < 12 || sub == 92 || sub == 93:
+			r.leb()
+			r.leb()
+		case sub == 12 || sub == 13:
+			r.take(16)
+		case sub >= 21 && sub <= 34:
+			r.byte()
+		case sub >= 84 && sub <= 91:
+			r.leb()
+			r.leb()
+			r.byte()
+		case sub > 0x113:
+			r.err = fmt.Errorf("unsupported SIMD opcode %d", sub)
+		}
+	default:
+		r.err = fmt.Errorf("unsupported instruction %#x", op)
+	}
 }

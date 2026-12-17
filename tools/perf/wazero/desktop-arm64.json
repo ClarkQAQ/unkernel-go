@@ -1,0 +1,487 @@
+{
+  "platform": "darwin/arm64",
+  "rounds": 5,
+  "hostArch": "arm64",
+  "workerArch": {
+    "baseline": "arm64",
+    "go": "arm64"
+  },
+  "rosetta": false,
+  "workers": {
+    "baseline": "f45ef3dbb1acd94feccdbe802f7b217e310ff0d6a3a2a0bae13f6d936a382e02",
+    "go": "c5530d45ddf55743e8400cc412afcd0ffcb0359154ae2d732691c3f68a5f918e"
+  },
+  "assets": {
+    "window.erofs": "a7ac478efe9fd8af3549bb643384477da78f8ac3f87d7cfa213fb035f59fb37e",
+    "unkernel.wasm": "d22b3b9da315ac1ac3f4553eb3df3b9f3387d5ca4d62182189722f44e3f1085e",
+    "wland.wasm": "d0fb4889ca4a79dc41e28295a2af4e044847070d8ca1299c2b229c89df45ab9f"
+  },
+  "results": [
+    {
+      "round": 0,
+      "host": "baseline",
+      "app": "desktop",
+      "labwc": 1955.745,
+      "dock": 2609.683,
+      "foot": 3359.059,
+      "secondFoot": 1537.173,
+      "rssMiB": 2261.9
+    },
+    {
+      "round": 0,
+      "host": "go",
+      "app": "desktop",
+      "labwc": 615.65,
+      "dock": 871.004,
+      "foot": 822.82,
+      "secondFoot": 419.565,
+      "rssMiB": 633.4
+    },
+    {
+      "round": 0,
+      "host": "baseline",
+      "app": "chromium",
+      "mapped": 20550.732,
+      "paint": 25847.359,
+      "interactive": 26683.216,
+      "click": 835.834,
+      "scroll": 433.94,
+      "rssMiB": 2830.1,
+      "jitCompiled": 706
+    },
+    {
+      "round": 0,
+      "host": "go",
+      "app": "chromium",
+      "mapped": 11253.188,
+      "paint": 13778.646,
+      "interactive": 14131.575,
+      "click": 352.909,
+      "scroll": 167.046,
+      "rssMiB": 1103.7,
+      "jitCompiled": 1163
+    },
+    {
+      "round": 0,
+      "host": "baseline",
+      "app": "firefox",
+      "mapped": 50132.83,
+      "paint": 58546.51,
+      "interactive": 60331.989,
+      "click": 1785.454,
+      "scroll": 654.113,
+      "rssMiB": 3180.4,
+      "jitCompiled": 1596
+    },
+    {
+      "round": 0,
+      "host": "go",
+      "app": "firefox",
+      "mapped": 25212.944,
+      "paint": 28661.114,
+      "interactive": 29387.965,
+      "click": 726.832,
+      "scroll": 110.755,
+      "rssMiB": 1376.3,
+      "jitCompiled": 2916
+    },
+    {
+      "round": 1,
+      "host": "go",
+      "app": "desktop",
+      "labwc": 461.204,
+      "dock": 675.998,
+      "foot": 806.296,
+      "secondFoot": 402.297,
+      "rssMiB": 447.1
+    },
+    {
+      "round": 1,
+      "host": "baseline",
+      "app": "desktop",
+      "labwc": 1454.339,
+      "dock": 2045.545,
+      "foot": 2975.937,
+      "secondFoot": 1529.827,
+      "rssMiB": 2224.9
+    },
+    {
+      "round": 1,
+      "host": "go",
+      "app": "chromium",
+      "mapped": 7233.134,
+      "paint": 10401.611,
+      "interactive": 10796.636,
+      "click": 395.007,
+      "scroll": 299.709,
+      "rssMiB": 1086.7,
+      "jitCompiled": 1181
+    },
+    {
+      "round": 1,
+      "host": "baseline",
+      "app": "chromium",
+      "mapped": 19640.646,
+      "paint": 24516.86,
+      "interactive": 25139.458,
+      "click": 622.574,
+      "scroll": 424.614,
+      "rssMiB": 2839.6,
+      "jitCompiled": 709
+    },
+    {
+      "round": 1,
+      "host": "go",
+      "app": "firefox",
+      "mapped": 25749.165,
+      "paint": 29616.586,
+      "interactive": 30218.287,
+      "click": 601.68,
+      "scroll": 287.506,
+      "rssMiB": 1316.1,
+      "jitCompiled": 2954
+    },
+    {
+      "round": 1,
+      "host": "baseline",
+      "app": "firefox",
+      "mapped": 50121.984,
+      "paint": 59437.763,
+      "interactive": 61139.917,
+      "click": 1702.134,
+      "scroll": 1175.802,
+      "rssMiB": 3158.1,
+      "jitCompiled": 1653
+    },
+    {
+      "round": 2,
+      "host": "baseline",
+      "app": "desktop",
+      "labwc": 1550.936,
+      "dock": 2149.911,
+      "foot": 3286.313,
+      "secondFoot": 1485.034,
+      "rssMiB": 2083.9
+    },
+    {
+      "round": 2,
+      "host": "go",
+      "app": "desktop",
+      "labwc": 516.674,
+      "dock": 771.824,
+      "foot": 825.732,
+      "secondFoot": 402.038,
+      "rssMiB": 443.3
+    },
+    {
+      "round": 2,
+      "host": "baseline",
+      "app": "chromium",
+      "mapped": 21289.05,
+      "paint": 27346.275,
+      "interactive": 28001.538,
+      "click": 655.242,
+      "scroll": 435.13,
+      "rssMiB": 2832.8,
+      "jitCompiled": 709
+    },
+    {
+      "round": 2,
+      "host": "go",
+      "app": "chromium",
+      "mapped": 8859.125,
+      "paint": 11562.6,
+      "interactive": 11993.762,
+      "click": 431.121,
+      "scroll": 236.104,
+      "rssMiB": 1042.4,
+      "jitCompiled": 1194
+    },
+    {
+      "round": 2,
+      "host": "baseline",
+      "app": "firefox",
+      "mapped": 48527.653,
+      "paint": 58814.601,
+      "interactive": 60441.704,
+      "click": 1627.081,
+      "scroll": 402.498,
+      "rssMiB": 3219.4,
+      "jitCompiled": 1574
+    },
+    {
+      "round": 2,
+      "host": "go",
+      "app": "firefox",
+      "mapped": 26040.321,
+      "paint": 29826.354,
+      "interactive": 30365.916,
+      "click": 539.545,
+      "scroll": 587.824,
+      "rssMiB": 1289.0,
+      "jitCompiled": 3027
+    },
+    {
+      "round": 3,
+      "host": "go",
+      "app": "desktop",
+      "labwc": 487.771,
+      "dock": 719.929,
+      "foot": 834.852,
+      "secondFoot": 388.182,
+      "rssMiB": 426.1
+    },
+    {
+      "round": 3,
+      "host": "baseline",
+      "app": "desktop",
+      "labwc": 1645.3,
+      "dock": 2284.689,
+      "foot": 3491.074,
+      "secondFoot": 1707.784,
+      "rssMiB": 2110.3
+    },
+    {
+      "round": 3,
+      "host": "go",
+      "app": "chromium",
+      "mapped": 8096.902,
+      "paint": 10260.205,
+      "interactive": 10663.104,
+      "click": 402.878,
+      "scroll": 173.491,
+      "rssMiB": 1009.9,
+      "jitCompiled": 1119
+    },
+    {
+      "round": 3,
+      "host": "baseline",
+      "app": "chromium",
+      "mapped": 19678.695,
+      "paint": 24263.225,
+      "interactive": 24872.882,
+      "click": 609.633,
+      "scroll": 444.043,
+      "rssMiB": 2841.0,
+      "jitCompiled": 718
+    },
+    {
+      "round": 3,
+      "host": "go",
+      "app": "firefox",
+      "mapped": 25379.07,
+      "paint": 30115.028,
+      "interactive": 30745.647,
+      "click": 630.599,
+      "scroll": 581.209,
+      "rssMiB": 1292.2,
+      "jitCompiled": 3035
+    },
+    {
+      "round": 3,
+      "host": "baseline",
+      "app": "firefox",
+      "mapped": 50328.951,
+      "paint": 59969.187,
+      "interactive": 60876.877,
+      "click": 907.667,
+      "scroll": 1129.615,
+      "rssMiB": 3165.6,
+      "jitCompiled": 1623
+    },
+    {
+      "round": 4,
+      "host": "baseline",
+      "app": "desktop",
+      "labwc": 1618.859,
+      "dock": 2266.061,
+      "foot": 3349.842,
+      "secondFoot": 1816.87,
+      "rssMiB": 2055.4
+    },
+    {
+      "round": 4,
+      "host": "go",
+      "app": "desktop",
+      "labwc": 566.131,
+      "dock": 820.993,
+      "foot": 1189.479,
+      "secondFoot": 534.459,
+      "rssMiB": 433.6
+    },
+    {
+      "round": 4,
+      "host": "baseline",
+      "app": "chromium",
+      "mapped": 21155.356,
+      "paint": 26224.962,
+      "interactive": 26902.415,
+      "click": 677.428,
+      "scroll": 441.43,
+      "rssMiB": 2836.6,
+      "jitCompiled": 698
+    },
+    {
+      "round": 4,
+      "host": "go",
+      "app": "chromium",
+      "mapped": 7688.294,
+      "paint": 10068.145,
+      "interactive": 10421.644,
+      "click": 353.471,
+      "scroll": 160.58,
+      "rssMiB": 1031.4,
+      "jitCompiled": 1201
+    },
+    {
+      "round": 4,
+      "host": "baseline",
+      "app": "firefox",
+      "mapped": 50100.363,
+      "paint": 60910.562,
+      "interactive": 62510.772,
+      "click": 1600.19,
+      "scroll": 1292.73,
+      "rssMiB": 3211.2,
+      "jitCompiled": 1652
+    },
+    {
+      "round": 4,
+      "host": "go",
+      "app": "firefox",
+      "mapped": 26120.799,
+      "paint": 30685.315,
+      "interactive": 31291.508,
+      "click": 606.173,
+      "scroll": 360.197,
+      "rssMiB": 1279.9,
+      "jitCompiled": 2922
+    },
+    {
+      "round": 5,
+      "host": "go",
+      "app": "desktop",
+      "labwc": 465.868,
+      "dock": 731.483,
+      "foot": 820.959,
+      "secondFoot": 420.463,
+      "rssMiB": 427.9
+    },
+    {
+      "round": 5,
+      "host": "baseline",
+      "app": "desktop",
+      "labwc": 1803.141,
+      "dock": 2369.046,
+      "foot": 3124.705,
+      "secondFoot": 1516.926,
+      "rssMiB": 2149.0
+    },
+    {
+      "round": 5,
+      "host": "go",
+      "app": "chromium",
+      "mapped": 7580.24,
+      "paint": 10320.718,
+      "interactive": 10618.118,
+      "click": 297.378,
+      "scroll": 313.784,
+      "rssMiB": 1026.2,
+      "jitCompiled": 1176
+    },
+    {
+      "round": 5,
+      "host": "baseline",
+      "app": "chromium",
+      "mapped": 19734.552,
+      "paint": 23966.431,
+      "interactive": 24685.062,
+      "click": 718.603,
+      "scroll": 440.995,
+      "rssMiB": 2836.4,
+      "jitCompiled": 681
+    },
+    {
+      "round": 5,
+      "host": "go",
+      "app": "firefox",
+      "mapped": 27269.185,
+      "paint": 32469.734,
+      "interactive": 33359.836,
+      "click": 890.079,
+      "scroll": 464.276,
+      "rssMiB": 1297.1,
+      "jitCompiled": 3074
+    },
+    {
+      "round": 5,
+      "host": "baseline",
+      "app": "firefox",
+      "mapped": 49215.353,
+      "paint": 59385.38,
+      "interactive": 60781.662,
+      "click": 1396.26,
+      "scroll": 1688.409,
+      "rssMiB": 3181.4,
+      "jitCompiled": 1623
+    }
+  ],
+  "warmMedians": {
+    "desktop": {
+      "baseline": {
+        "labwc": 1618.859,
+        "dock": 2266.061,
+        "foot": 3286.313,
+        "secondFoot": 1529.827,
+        "rssMiB": 2110.3
+      },
+      "go": {
+        "labwc": 487.771,
+        "dock": 731.483,
+        "foot": 825.732,
+        "secondFoot": 402.297,
+        "rssMiB": 433.6
+      }
+    },
+    "chromium": {
+      "baseline": {
+        "mapped": 19734.552,
+        "paint": 24516.86,
+        "interactive": 25139.458,
+        "click": 655.242,
+        "scroll": 440.995,
+        "rssMiB": 2836.6,
+        "jitCompiled": 709
+      },
+      "go": {
+        "mapped": 7688.294,
+        "paint": 10320.718,
+        "interactive": 10663.104,
+        "click": 395.007,
+        "scroll": 236.104,
+        "rssMiB": 1031.4,
+        "jitCompiled": 1181
+      }
+    },
+    "firefox": {
+      "baseline": {
+        "mapped": 50100.363,
+        "paint": 59437.763,
+        "interactive": 60876.877,
+        "click": 1600.19,
+        "scroll": 1175.802,
+        "rssMiB": 3181.4,
+        "jitCompiled": 1623
+      },
+      "go": {
+        "mapped": 26040.321,
+        "paint": 30115.028,
+        "interactive": 30745.647,
+        "click": 606.173,
+        "scroll": 464.276,
+        "rssMiB": 1292.2,
+        "jitCompiled": 3027
+      }
+    }
+  }
+}

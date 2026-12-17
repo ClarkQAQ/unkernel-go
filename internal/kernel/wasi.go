@@ -51,6 +51,9 @@ func (k *VM) wasi(ctx context.Context, name string, a []uint64) uint64 {
 		if ctx.Err() != nil {
 			panic(stackDiscarded)
 		}
+		if len(k.jit.ready) > 0 {
+			k.jit.drain(ctx)
+		}
 		m.WriteUint64Le(uint32(a[2]), k.clock(uint32(a[0])))
 	case "random_get":
 		if _, e := rand.Read(view(m, uint32(a[0]), uint32(a[1]))); e != nil {

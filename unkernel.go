@@ -45,6 +45,8 @@ type Mount struct {
 }
 
 type Config struct {
+	// GPUMode defaults to auto. With no mode set, GL requests VirGL and GPU alone requests 2D.
+	GPUMode      GPUMode
 	GL           bool
 	Wayland      *wayland.Config
 	GPU          bool
@@ -146,8 +148,7 @@ func openData(cfg Config, wasm []byte) (disk.Device, error) {
 	return create(path, bytes.NewReader(template))
 }
 
-// Open starts a VM. The context controls its lifetime. Exec and Spawn wait for the guest command service.
-func Open(ctx context.Context, cfg Config) (_ *VM, err error) {
+func openVM(ctx context.Context, cfg Config, mode GPUMode) (_ *VM, err error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -157,6 +158,9 @@ func Open(ctx context.Context, cfg Config) (_ *VM, err error) {
 		}
 		if cfg.CPUs == 0 {
 			cfg.CPUs = cfg.Restore.CPUs
+		}
+		if cfg.Display == nil && cfg.Restore.Devices["display"] != nil {
+			cfg.Display = &display.Size{}
 		}
 	}
 	wasm := cfg.Kernel
@@ -230,25 +234,32 @@ func Open(ctx context.Context, cfg Config) (_ *VM, err error) {
 		devices = append(devices, nic)
 		vm.resources = append(vm.resources, nic)
 	}
-	if cfg.GL {
-		cfg.GPU = true
-	}
-	if cfg.GPU && cfg.Display == nil {
+	if mode != GPUOff && cfg.Display == nil {
 		cfg.Display = &display.Size{}
+		if cfg.Wayland != nil {
+			cfg.Display.Width, cfg.Display.Height = cfg.Wayland.Width, cfg.Wayland.Height
+		}
 	}
 	if cfg.Display != nil {
 		vm.Display = display.New(*cfg.Display)
 		devices = append(devices, vm.Display)
 		vm.resources = append(vm.resources, vm.Display)
 	}
-	if cfg.GL {
-		vm.GL, err = virgl.New(ctx, cfg.Assets.Virgl)
+	if mode == GPUVirgl || mode == GPUAuto {
+		vm.GL, err = virgl.NewWithCache(ctx, cfg.Assets.Virgl, cfg.CacheDir)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("%w: %w", errGPUStartup, err)
 		}
 		vm.resources = append(vm.resources, vm.GL)
+		name, e := vm.GL.Name(ctx)
+		if e != nil {
+			return nil, fmt.Errorf("%w: %w", errGPUStartup, e)
+		}
+		if !hardwareRenderer(name) {
+			return nil, fmt.Errorf("%w: virgl needs hardware GL, got %q", errGPUStartup, name)
+		}
 	}
-	if cfg.GPU {
+	if mode != GPUOff {
 		vm.GPU = virtgpu.New(vm.Display)
 		devices = append(devices, vm.GPU)
 		vm.resources = append(vm.resources, vm.GPU)
@@ -256,11 +267,13 @@ func Open(ctx context.Context, cfg Config) (_ *VM, err error) {
 			if err = vm.GPU.SetRenderer(vm.GL); err != nil {
 				return nil, err
 			}
-			l, e := vm.sockets.Listen(1019)
-			if e != nil {
-				return nil, e
+			if cfg.GL {
+				l, e := vm.sockets.Listen(1019)
+				if e != nil {
+					return nil, e
+				}
+				vm.resources = append(vm.resources, vm.GL.Listen(l))
 			}
-			vm.resources = append(vm.resources, vm.GL.Listen(l))
 		}
 	}
 	if cfg.Video {
@@ -296,9 +309,9 @@ func Open(ctx context.Context, cfg Config) (_ *VM, err error) {
 			return nil, e
 		}
 		wcfg := *cfg.Wayland
-		if vm.GL != nil && wcfg.ResolveGPU == nil {
+		if vm.GL != nil && wcfg.ResolveGPU == nil && wcfg.ReadGPU == nil {
 			wcfg.GPUKind |= 1
-			wcfg.ResolveGPU = vm.GL.WaylandFrame
+			wcfg.ReadGPU = vm.GL.ReadWayland
 		}
 		vm.Wayland, e = wayland.Serve(ctx, l, vm.SHM, wcfg, cfg.Assets.Wayland)
 		if e != nil {
@@ -376,12 +389,17 @@ func Open(ctx context.Context, cfg Config) (_ *VM, err error) {
 		vm.err = errors.Join(vm.err, vm.release())
 		close(vm.done)
 	}()
+	if vm.GPU != nil && cfg.Restore == nil && cfg.Distro == nil {
+		if err = vm.setupGPU(ctx, cfg.GL); err != nil {
+			return nil, fmt.Errorf("%w: %w", errGPUStartup, err)
+		}
+	}
 	if len(cfg.Commands) != 0 || cfg.Restore != nil {
 		if err = vm.syncCommands(ctx); err != nil {
 			return nil, err
 		}
 	}
-	if cfg.GL {
+	if vm.GL != nil && cfg.GL {
 		r, e := vm.Exec(ctx, Command{Path: "/usr/bin/kwbox", Args: []string{"vtest", "bridge", "--link", "vsock:2:1019", "--daemon"}, User: "root"}, nil)
 		if e != nil {
 			return nil, e

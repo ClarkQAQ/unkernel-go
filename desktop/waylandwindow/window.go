@@ -32,18 +32,32 @@ type desktop struct {
 	views   map[wayland.ID]*view
 	primary *view
 	focused wayland.ID
+	single  bool
 	err     error
 }
 
 // Run must be called on the main thread. It returns when ctx ends or the compositor closes.
 func Run(ctx context.Context, c *wayland.Compositor) error {
+	return run(ctx, c, image.Point{})
+}
+
+// RunSingle presents a nested Wayland desktop in one host-sized window.
+// Like Run, it must be called on the main thread.
+func RunSingle(ctx context.Context, c *wayland.Compositor, width, height int) error {
+	if width <= 0 || height <= 0 {
+		return errors.New("invalid window size")
+	}
+	return run(ctx, c, image.Pt(width, height))
+}
+
+func run(ctx context.Context, c *wayland.Compositor, size image.Point) error {
 	if c == nil {
 		return errors.New("missing Wayland compositor")
 	}
 	var first wayland.Surface
 	for first.Surface == 0 {
 		for _, s := range c.Surfaces() {
-			if s.Role == wayland.Toplevel && s.Width > 0 {
+			if s.Role == wayland.Toplevel && s.Generation > 0 && s.Width > 0 {
 				first = s
 				break
 			}
@@ -60,9 +74,13 @@ func Run(ctx context.Context, c *wayland.Compositor) error {
 		}
 	}
 	cfg := windowConfig(first)
+	single := size.X != 0
+	if single {
+		cfg = cfg.WithSize(size.X, size.Y)
+	}
 	redraw, stopRedraw := context.WithCancel(ctx)
 	defer stopRedraw()
-	d := &desktop{app: gogpu.NewApp(cfg), comp: c, views: map[wayland.ID]*view{}}
+	d := &desktop{app: gogpu.NewApp(cfg), comp: c, views: map[wayland.ID]*view{}, single: single}
 	// The native application owns the event loop even when its first guest window closes.
 	d.app.OnUpdate(func(float64) {
 		select {
@@ -91,6 +109,18 @@ func Run(ctx context.Context, c *wayland.Compositor) error {
 			}()
 			d.primary = &view{win: d.app.PrimaryWindow()}
 			d.bind(d.primary, first)
+			if d.single {
+				d.focus(first.ID)
+				d.app.OnFocus(func(focused bool) {
+					if focused {
+						d.focus(first.ID)
+					} else {
+						d.focus(wayland.ID{})
+					}
+				})
+				d.app.OnResize(d.resizeDesktop)
+				d.resizeDesktop(d.primary.win.Size())
+			}
 		}
 		d.sync()
 	})
@@ -101,6 +131,15 @@ func Run(ctx context.Context, c *wayland.Compositor) error {
 	})
 	return errors.Join(d.app.Run(), d.err)
 }
+
+func (d *desktop) resizeDesktop(w, h int) {
+	if w <= 0 || h <= 0 {
+		return
+	}
+	d.comp.SetDesktop(w, h)
+	d.comp.Resize(d.primary.id, w, h)
+}
+
 func logical(s wayland.Surface) (w, h int) {
 	if s.ViewWidth > 0 && s.ViewHeight > 0 {
 		return s.ViewWidth, s.ViewHeight
@@ -129,7 +168,9 @@ func (d *desktop) focus(id wayland.ID) {
 	if d.focused.Surface != 0 {
 		d.comp.Blur(d.focused)
 	}
-	d.comp.Focus(id)
+	if id.Surface != 0 {
+		d.comp.Focus(id)
+	}
 	d.focused = id
 }
 func (d *desktop) bind(v *view, s wayland.Surface) {
@@ -139,7 +180,7 @@ func (d *desktop) bind(v *view, s wayland.Surface) {
 	d.views[v.id] = v
 	v.layers = []wayland.Surface{s}
 	v.win.SetOnClose(func() bool {
-		if v.id.Surface == 0 {
+		if d.single || v.id.Surface == 0 {
 			return true
 		}
 		d.comp.CloseWindow(v.id)
@@ -204,6 +245,9 @@ func (d *desktop) sync() {
 		if s.Role != wayland.Toplevel || s.Generation == 0 {
 			continue
 		}
+		if d.single && s.ID != d.primary.id {
+			continue
+		}
 		roots[s.ID] = true
 		v := d.views[s.ID]
 		if v == nil {
@@ -234,7 +278,7 @@ func (d *desktop) sync() {
 		oldW, oldH := logical(v.root)
 		newW, newH := logical(s)
 		v.root = s
-		if oldW != newW || oldH != newH {
+		if !d.single && (oldW != newW || oldH != newH) {
 			actualW, actualH := v.win.Size()
 			if newW != actualW || newH != actualH {
 				v.win.SetSize(newW, newH)
@@ -262,13 +306,30 @@ func (d *desktop) sync() {
 		if d.focused == id {
 			d.focused = wayland.ID{}
 		}
-		if v == d.primary {
+		if d.single {
+			d.app.Quit()
+		} else if v == d.primary {
 			v.win.Hide()
 		} else {
 			v.win.Close()
 		}
 	}
 }
+func (t *texture) upload(dc *gogpu.Context, img *image.RGBA) error {
+	if img == nil {
+		return nil
+	}
+	if t.tex == nil {
+		var err error
+		t.tex, err = dc.Renderer().NewTextureFromRGBA(img.Rect.Dx(), img.Rect.Dy(), img.Pix)
+		return err
+	}
+	if img.Rect == image.Rect(0, 0, t.tex.Width(), t.tex.Height()) {
+		return t.tex.UpdateData(img.Pix)
+	}
+	return t.tex.UpdateRegion(img.Rect, img.Pix, gpucontext.ImageDataLayout{})
+}
+
 func (d *desktop) draw(dc *gogpu.Context, v *view) error {
 	dc.Clear(0, 0, 0, 1)
 	w, h := logical(v.root)
@@ -278,29 +339,25 @@ func (d *desktop) draw(dc *gogpu.Context, v *view) error {
 	for _, s := range v.layers {
 		present[s.ID] = true
 		t := v.textures[s.ID]
-		if t == nil || t.generation != s.Generation {
-			img := d.comp.Frame(s.ID)
-			if img == nil {
-				continue
-			}
-			if t == nil {
-				t = &texture{}
+		if t != nil && (t.tex.Width() != s.Width || t.tex.Height() != s.Height) {
+			t.tex.Destroy()
+			delete(v.textures, s.ID)
+			t = nil
+		}
+		if t == nil {
+			t = &texture{}
+		}
+		if t.generation != s.Generation {
+			img, generation := d.comp.FrameSince(s.ID, t.generation)
+			// A newer commit needs its own geometry. Keep drawing the previous
+			// texture until the next update instead of dropping the layer.
+			if generation == s.Generation {
+				if err := t.upload(dc, img); err != nil {
+					return err
+				}
+				t.generation = generation
 				v.textures[s.ID] = t
 			}
-			if t.tex != nil && (t.tex.Width() != s.Width || t.tex.Height() != s.Height) {
-				t.tex.Destroy()
-				t.tex = nil
-			}
-			var e error
-			if t.tex == nil {
-				t.tex, e = dc.Renderer().NewTextureFromRGBA(s.Width, s.Height, img.Pix)
-			} else {
-				e = t.tex.UpdateData(img.Pix)
-			}
-			if e != nil {
-				return e
-			}
-			t.generation = s.Generation
 		}
 		a, b := logical(s)
 		if t.tex != nil {

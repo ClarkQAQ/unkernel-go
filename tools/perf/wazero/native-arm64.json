@@ -1,0 +1,131 @@
+{
+  "platform": "linux",
+  "arch": "arm64",
+  "host": "Apple M5 Pro",
+  "virtualization": "Virtualization.framework",
+  "kernel": "6.18.60-0-virt",
+  "alpine": "3.24.4",
+  "filesystem": "initramfs",
+  "memoryMiB": 256,
+  "cpus": 1,
+  "commands": [
+    {
+      "name": "fork",
+      "script": "i=0; while [ $i -lt 128 ]; do /bin/true || exit; i=$((i+1)); done; echo $i",
+      "want": "128"
+    },
+    {
+      "name": "sort",
+      "script": "seq 30000 | sort -nr | head -1",
+      "want": "30000"
+    },
+    {
+      "name": "gzip",
+      "script": "seq 30000 | gzip | gunzip | tail -1",
+      "want": "30000"
+    },
+    {
+      "name": "apk",
+      "script": "apk info -e busybox >/dev/null && echo installed",
+      "want": "installed"
+    }
+  ],
+  "sha256": {
+    "/bin/busybox": "97d52efa149563c8d886e3670e2496d4140d3c54138017afd3a105e0397fae2e",
+    "/sbin/apk": "b73e829e29dea36a4ee916c053ce39182fe76f345ab9a8abff0ab9a1ee422f65",
+    "/lib/ld-musl-aarch64.so.1": "53282acc2be8a08a9fdcf880334bf35bbfd0a13862b7f3616be3919fcda11793"
+  },
+  "results": [
+    {
+      "round": 0,
+      "apk": 2.589791,
+      "fork": 15.160917,
+      "gzip": 9.2195,
+      "sort": 46.781458
+    },
+    {
+      "round": 1,
+      "apk": 2.244125,
+      "fork": 14.774167,
+      "gzip": 9.032583,
+      "sort": 47.330125
+    },
+    {
+      "round": 2,
+      "apk": 2.0725,
+      "fork": 15.336666,
+      "gzip": 9.271042,
+      "sort": 46.918958
+    },
+    {
+      "round": 3,
+      "apk": 2.075583,
+      "fork": 14.748875,
+      "gzip": 9.158958,
+      "sort": 46.81775
+    },
+    {
+      "round": 4,
+      "apk": 2.136709,
+      "fork": 14.169667,
+      "gzip": 9.125959,
+      "sort": 46.423417
+    },
+    {
+      "round": 5,
+      "apk": 2.186042,
+      "fork": 14.595292,
+      "gzip": 8.969666,
+      "sort": 47.05575
+    },
+    {
+      "round": 6,
+      "apk": 2.025792,
+      "fork": 14.930459,
+      "gzip": 9.182666,
+      "sort": 46.34775
+    },
+    {
+      "round": 7,
+      "apk": 2.04075,
+      "fork": 14.481084,
+      "gzip": 8.983208,
+      "sort": 45.463583
+    },
+    {
+      "round": 8,
+      "apk": 2.084417,
+      "fork": 14.21075,
+      "gzip": 9.09275,
+      "sort": 46.100458
+    },
+    {
+      "round": 9,
+      "apk": 2.123292,
+      "fork": 14.820626,
+      "gzip": 9.299625,
+      "sort": 46.135459
+    },
+    {
+      "round": 10,
+      "apk": 2.04425,
+      "fork": 15.269,
+      "gzip": 8.853416,
+      "sort": 45.222541
+    },
+    {
+      "round": 11,
+      "apk": 2.083292,
+      "fork": 14.538417,
+      "gzip": 9.293208,
+      "sort": 45.845
+    }
+  ],
+  "warmMediansMs": {
+    "fork": 14.748875,
+    "sort": 46.34775,
+    "gzip": 9.125959,
+    "apk": 2.083292
+  },
+  "warmGeomeanMs": 10.677118247816818
+}

@@ -1,10 +1,10 @@
 # unkernel-go
 
-Run the unkernel Linux kernel and Alpine 3.24.4 aarch64 inside a Go process. The host runs the WebAssembly kernel with wazero and builds with CGO disabled. Guest assets come from [unkernel v0.3.0-261208-e33fa0c](https://github.com/pithings/unkernel/tree/v0.3.0-261208-e33fa0c). Once the assets are available locally, the guest can boot offline.
+Run the unkernel Linux kernel and Alpine 3.24.4 aarch64 inside a Go process. The host runs the WebAssembly kernel with a [local wazero fork](pkg/wazero/UNKERNEL.md) and builds with CGO disabled. Guest assets come from [unkernel v0.3.0-261208-e33fa0c](https://github.com/pithings/unkernel/tree/v0.3.0-261208-e33fa0c). Once the assets are available locally, the guest can boot offline.
 
 ## CLI
 
-From the repository root, use Go 1.27.3 or later and Python 3.11 or later. The first command prepares the pinned guest assets in `dist/assets`. The second builds the host tools.
+From the repository root, use Go 1.27.3 or later and Python 3.11 or later. The first command prepares the pinned guest assets in `dist/assets`. It needs the [Mesa build tools](desktop/alpine/MESA.md#重建) unless you import [prepared assets](docs/build.md#core-build). The second builds the host tools.
 
 ```sh
 python3 tools/build.py assets
@@ -32,6 +32,42 @@ On Windows, use the corresponding `.exe` files. For archives that run with a sib
 | Temporary guest | Omit disk options | Releases the writable root overlay when the VM closes |
 
 SOCKS5 supports TCP CONNECT, username and password authentication, and UDP ASSOCIATE. Guest A queries can map to temporary IPv4 addresses so the proxy receives the original domain name on connection. UDP requires proxy support for UDP ASSOCIATE. Use `--wisp wss://HOST/PATH` for a Wisp proxy.
+
+## Guest GPU
+
+`unkernel run`, `unkernel shell`, both desktop commands and `unkernel.Open` enable a virtual GPU by default. Linux exposes the virtio-gpu platform device through `/dev/dri/card0`, `/dev/dri/renderD128` and `/sys/class/drm`. Inspect it with DRM tools instead of looking for a PCI device. Alpine programs can open EGL and GLES directly, including from an ordinary user account.
+
+| CLI option | SDK `Config.GPUMode` | Behavior |
+| --- | --- | --- |
+| `--renderer auto` | zero value or `unkernel.GPUAuto` | Try hardware VirGL and fall back to 2D if GPU startup fails |
+| `--renderer virgl` | `unkernel.GPUVirgl` | Require hardware GL and report initialization errors |
+| `--renderer software` | `unkernel.GPUSoftware` | Keep 2D DRM/KMS and use Pixman for labwc |
+| `--renderer off` | `unkernel.GPUOff` | Omit virtio-gpu and use Pixman for labwc |
+
+Auto restores the GPU configuration saved in a snapshot, including older snapshots without a GPU. A snapshot with negotiated VirGL needs a compatible host. Use `off` for short CLI tasks where GPU startup cost matters. [Timing and memory measurements](tools/perf/wazero/README.md#系统-gpu)
+
+## Single-window Linux desktop
+
+The `window` profile runs labwc, a bottom Dock, foot, Firefox, Chinese fonts and Fcitx5 with Rime in one host window. [Build the desktop locally](docs/build.md#window-build), then run it from the repository root.
+
+```sh
+bin="dist/bin/$(go env GOOS)-$(go env GOARCH)"
+"$bin/unkernel-window" --assets-dir dist/assets --net off
+"$bin/unkernel-window" --assets-dir dist/assets --renderer virgl
+"$bin/unkernel-window" --assets-dir dist/assets --disk-dir window-data --width 1440 --height 900
+```
+
+The desktop starts at 1280 × 800 with one vCPU, 2048 MiB of guest RAM and direct networking. Use `--cpus`, `--memory`, `--net`, `--cache-dir` and `--assets-dir` to change these settings or paths. Sessions are temporary. Use either `--disk window.raw` or `--disk-dir window-data` to keep files and your Firefox profile across runs.
+
+With hardware rendering active, labwc uses GLES2. Firefox can use WebRender and WebGL. Check `about:support` in Firefox or run these commands in the desktop terminal.
+
+```sh
+ls -l /dev/dri
+drm_info /dev/dri/card0
+eglinfo -B
+```
+
+Click a Dock icon to open or focus foot or Firefox. Middle-click for a new window. In Firefox, press **Ctrl+L**, enter a URL and press **Enter**. Right-click the desktop to open a terminal, launch or focus Firefox, or exit. **Super+Enter** opens a terminal, **Alt+Tab** switches windows and **Ctrl+Space** toggles English and Simplified Chinese Pinyin.
 
 ## SDK
 
@@ -109,13 +145,13 @@ bin="dist/bin/$(go env GOOS)-$(go env GOARCH)"
 
 | Interface | Verified on macOS arm64 |
 | --- | --- |
-| DRM/KMS and virgl | Guest DRM clear and readback, native texture cropping, Wayland buffer conversion, and pixel-by-pixel verification of a GPU-rendered triangle. Use `/usr/bin/kw-gl` in Alpine for offscreen EGL/GLES programs. |
+| DRM/KMS and virgl | Guest DRM clear and readback, native texture cropping, Wayland buffer conversion, and pixel-by-pixel verification of a GPU-rendered triangle. Alpine loads Mesa system-wide for offscreen EGL/GLES and, in the window image, Wayland. |
 | Vulkan | Guest SPIR-V on Metal, including compute, descriptor writes and copies, dynamic offsets, push constants, vertex buffer draws, flat shading, and swapchain image readback. The render path supports single-sample 2D RGBA/BGRA color attachments. |
 | Wayland | Shared memory surfaces, multiple native windows, and input forwarding. |
 | ALSA | Guest FFmpeg sends 48 kHz stereo S16 PCM silence to `hw:0,0` for host playback. |
 | VA-API | Byte-for-byte readback of all 6,144 H.264 Constrained Baseline samples, matching NV12 hashes for 32 H.264 Main/High frames decoded with Alpine FFmpeg 8.1.4, and multi-frame VP9 Profile 0 verification. |
 
-For SDK use, set `Config.GL` for virgl, `Config.Wayland` for the compositor, or `Config.Video` for hardware decode. Call `desktop/vulkan.Listen(ctx, vm)` to start the Vulkan service and `desktop/alpine.Install(ctx, vm)` to install guest drivers. [Mesa build and usage](desktop/alpine/MESA.md) · [VA-API tests](desktop/alpine/testdata/README.md)
+Set `Config.Wayland` for the compositor or `Config.Video` for hardware decode. With no explicit GPU mode, the legacy `Config.GPU` flag selects 2D and `Config.GL` requests VirGL with the vtest bridge. Call `desktop/vulkan.Listen(ctx, vm)` to start the Vulkan service and `desktop/alpine.Install(ctx, vm)` to install guest drivers. [Mesa build and usage](desktop/alpine/MESA.md) · [VA-API tests](desktop/alpine/testdata/README.md)
 
 ## Verification and performance
 
@@ -123,16 +159,23 @@ Run the Go test suite from a source checkout, and prepare the [guest assets and 
 
 ```sh
 CGO_ENABLED=0 go test -tags nofakecgo ./...
+(cd pkg/wazero && CGO_ENABLED=0 go test -mod=readonly ./...)
 (cd network/tailnet && CGO_ENABLED=0 go test ./...)
 (cd integration/tailnet && CGO_ENABLED=0 go test ./...)
 ```
 
-The benchmark uses the same kernel and Alpine image for Go and TypeScript, with one vCPU, 256 MiB of RAM, and Node.js 26.13.0. The table reports the median Go time divided by the median TypeScript time over five runs. Values below 1 favor Go. **The performance gate currently fails.** With `--check`, the benchmark exits nonzero when any Go measurement is slower.
+On an Apple M5 Pro, the four CPU workloads ran 3.51× as fast as the original Go host and 1.05× as fast as the matching TypeScript SDK on macOS arm64. The amd64 builds ran under Rosetta and measured 2.69× and 1.14× respectively. The [runtime report](tools/perf/wazero/README.md) includes individual timings, confidence intervals, an upstream wazero comparison and separate desktop measurements.
+
+The [build guide](docs/build.md#compare-runtimes) covers the pinned Wasm suites, CPU, I/O, Firefox and the single-window desktop. The CPU suite uses one vCPU, 256 MiB of RAM and the same kernel and Alpine image on both sides. `--target-speedup 1` tests the geometric mean of four CPU speedups. With `--check`, any slower median fails, including boot time.
 
 ```sh
-node tools/perf/compare.mjs --assets-dir dist/assets --sdk /absolute/path/to/dist/node.mjs --rounds 5 --check
+node tools/perf/compare.mjs --assets-dir dist/assets --sdk /absolute/path/to/dist/node.mjs --rounds 21 --target-speedup 1
 node tools/perf/compare.mjs --assets-dir dist/assets --sdk /absolute/path/to/dist/node.mjs --rounds 5 --io --check
 ```
+
+### Historical baseline
+
+These five-run measurements predate the local compiler fork. They show median Go time divided by median TypeScript time on Node.js 26.13.0. Values below 1 favor Go.
 
 | Host | Cold boot | Warm boot (CPU suite) | fork | sort | gzip | Write and sync 2 MiB | Read 2 MiB | HTTP 1 MiB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -140,6 +183,8 @@ node tools/perf/compare.mjs --assets-dir dist/assets --sdk /absolute/path/to/dis
 | Linux arm64 | 4.46 | 0.99 | 1.97 | 3.20 | 3.05 | 1.01 | 2.70 | 1.27 |
 
 The raw data includes per-run timings, output digests, and JIT counts. [macOS CPU](tools/perf/results-darwin-arm64.json) · [macOS I/O](tools/perf/io-results-darwin-arm64.json) · [Linux CPU](tools/perf/results-linux-arm64.json) · [Linux I/O](tools/perf/io-results-linux-arm64.json)
+
+To compare two Go builds, save the original worker with `CGO_ENABLED=0 go build -tags nofakecgo -o dist/baseline ./tools/perf` before changing the code. Run `node tools/perf/compare.mjs --baseline dist/baseline --rounds 5` against the current checkout. Add `--io` for the disk and network suite. Each worker uses its own warm cache and the first pair is excluded from the results.
 
 On macOS, the sort profile was dominated by Wasm blocks generated by kwemu. The sequential read trace recorded 2,228,224 data-disk bytes and about 0.2 ms of host read time in each SDK. [CPU tuning](tools/perf/cpu-tuning-darwin-arm64.md) · [I/O trace](tools/perf/io-audit-darwin-arm64.json)
 

@@ -41,3 +41,5 @@ require (
 	golang.org/x/time v0.15.0 // indirect
 	tinygo.org/x/espradio v0.5.0 // indirect
 )
+
+replace github.com/tetratelabs/wazero => ./pkg/wazero

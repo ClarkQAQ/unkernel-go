@@ -1,0 +1,455 @@
+{
+  "suite": "cpu",
+  "releaseCache": [
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/0fc03a094c45b5a4cdded009b8489ad6002ab97049fcc0c39a0b16ba3eedf04a",
+      "bytes": 2242,
+      "gzipBytes": 1529
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/183b38d9fbc96c9e97abce3309ce33936643ac3bd1329ad8c9db7e45dc22ef1a",
+      "bytes": 27226500,
+      "gzipBytes": 11643733
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/20f193ba8c2a28b1374e887e2b7f3b979450bbb14e55e8b192b0dd04186959e6",
+      "bytes": 8274,
+      "gzipBytes": 2746
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/24ef01d808be25481f668145bcde92b951c94d270c413597f92f3d2f331d4f95",
+      "bytes": 5391,
+      "gzipBytes": 2213
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/2c69af466f8745a25c5980d35c64ca87e059465343aa629b559dc4238f6b1f1a",
+      "bytes": 10184,
+      "gzipBytes": 3721
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/552a038bcd2bdb49ccef22752a88bbb5a7cbce27cc5e0540dab0a6df153cf343",
+      "bytes": 31128,
+      "gzipBytes": 9653
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/56e05e0b1bfcff928f70e6fe38d1d419bfb28d7302cd1da1a4281e10f08f2911",
+      "bytes": 2242,
+      "gzipBytes": 1530
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/5ad9dfa62262d17eb25a82366515ed5059b740d020a1cc3af7313f1f0299ff13",
+      "bytes": 10184,
+      "gzipBytes": 3719
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/5f7edab21e1459d4fb791f0594162f5700d695f040b0d5d0955ccc69eac7537e",
+      "bytes": 30273,
+      "gzipBytes": 9582
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/6541f7914742bdf34ed40be68e8dd9f51dcc82f4e7260c12f17389365376cc32",
+      "bytes": 2242,
+      "gzipBytes": 1529
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/7d04d888837e756f90fe93c21ee940f473bd1b938704b9f47e3fa6e24137c2d4",
+      "bytes": 10184,
+      "gzipBytes": 3720
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/81993837bc7b9c2b2e0731db219a998d19ab0e9d518113bc3164e7426cca9da1",
+      "bytes": 46,
+      "gzipBytes": 47
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/b49202bdc9ff3c0bd5a26fcc22a80905b62cb0001f024d98dfb234191ef60bcb",
+      "bytes": 46,
+      "gzipBytes": 47
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/e4babef5f8c47990ffc303efbec8c4f09c4c4fc6c9bf102c715d0a7d7ad0df42",
+      "bytes": 45212,
+      "gzipBytes": 12290
+    },
+    {
+      "file": "go1.27.3/wazero-v1.12.0-unkernel.3-amd64-darwin/ea18eff535067f184dfda03e345ec58a37268a147e0617d4df34da20adac2eca",
+      "bytes": 53498,
+      "gzipBytes": 15313
+    }
+  ],
+  "upstream": "0.3.0-261208-e33fa0c",
+  "workers": {
+    "go": "a056054d127743b76bc0a7f286ad350067e21b1c6648e444eb62bdc4ee642fe5",
+    "node": "d4e94f2e9900abb4d674d311e35bba963ff1beb0eb75d364b052ef12b09353f1"
+  },
+  "kernel": "d22b3b9da315ac1ac3f4553eb3df3b9f3387d5ca4d62182189722f44e3f1085e",
+  "alpine": "dc82c43f120ba8e0ff9444dc80da489519c8e97fcd9c979b99630e12f297046a",
+  "platform": "darwin",
+  "arch": "amd64",
+  "hostArch": "arm64",
+  "workerArch": {
+    "go": "amd64",
+    "node": "amd64"
+  },
+  "rosetta": true,
+  "cpu": "Apple M5 Pro",
+  "node": "v26.13.0",
+  "go": "go version go1.27.3 darwin/amd64",
+  "rounds": 7,
+  "memoryMiB": 256,
+  "cpus": 1,
+  "results": [
+    {
+      "round": 1,
+      "state": "cold",
+      "host": "go",
+      "boot": 415.9414999999999,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 92.45400000000018,
+      "installAndBoot": 508.3955000000001
+    },
+    {
+      "round": 1,
+      "state": "cold",
+      "host": "node",
+      "boot": 1083.7411670000006,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 0,
+      "installAndBoot": 1083.7411670000006
+    },
+    {
+      "round": 1,
+      "state": "warm",
+      "host": "go",
+      "boot": 404.3979159999999,
+      "apk": 66.683625,
+      "fork": 87.175125,
+      "gzip": 215.425625,
+      "jitCompiled": 163,
+      "jitFailed": 0,
+      "sort": 1060.568292
+    },
+    {
+      "round": 1,
+      "state": "warm",
+      "host": "node",
+      "boot": 1045.414417,
+      "fork": 105.82625000000007,
+      "sort": 1212.784958,
+      "gzip": 228.4286659999998,
+      "apk": 64.85504100000026,
+      "jitCompiled": 160,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "cold",
+      "host": "node",
+      "boot": 1114.8179999999993,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 0,
+      "installAndBoot": 1114.8179999999993
+    },
+    {
+      "round": 2,
+      "state": "cold",
+      "host": "go",
+      "boot": 410.1363330000004,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 82.1844170000004,
+      "installAndBoot": 492.32075000000077
+    },
+    {
+      "round": 2,
+      "state": "warm",
+      "host": "node",
+      "boot": 1085.4425420000007,
+      "fork": 103.13737500000002,
+      "sort": 1226.8038749999998,
+      "gzip": 217.85037499999999,
+      "apk": 65.42637500000001,
+      "jitCompiled": 163,
+      "jitFailed": 0
+    },
+    {
+      "round": 2,
+      "state": "warm",
+      "host": "go",
+      "boot": 402.62162499999977,
+      "apk": 63.017542,
+      "fork": 84.299625,
+      "gzip": 221.933083,
+      "jitCompiled": 163,
+      "jitFailed": 0,
+      "sort": 1034.755333
+    },
+    {
+      "round": 3,
+      "state": "cold",
+      "host": "go",
+      "boot": 408.2376669999994,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 63.6904169999998,
+      "installAndBoot": 471.9280839999992
+    },
+    {
+      "round": 3,
+      "state": "cold",
+      "host": "node",
+      "boot": 1093.9682080000002,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 0,
+      "installAndBoot": 1093.9682080000002
+    },
+    {
+      "round": 3,
+      "state": "warm",
+      "host": "go",
+      "boot": 402.3174590000017,
+      "apk": 63.818541,
+      "fork": 85.044875,
+      "gzip": 247.207,
+      "jitCompiled": 167,
+      "jitFailed": 0,
+      "sort": 1066.297334
+    },
+    {
+      "round": 3,
+      "state": "warm",
+      "host": "node",
+      "boot": 1085.8502079999998,
+      "fork": 105.2928750000001,
+      "sort": 1208.5523749999998,
+      "gzip": 214.22904199999994,
+      "apk": 62.19883299999992,
+      "jitCompiled": 162,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "cold",
+      "host": "node",
+      "boot": 1072.7049160000024,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 0,
+      "installAndBoot": 1072.7049160000024
+    },
+    {
+      "round": 4,
+      "state": "cold",
+      "host": "go",
+      "boot": 404.11979099999735,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 66.62212499999805,
+      "installAndBoot": 470.7419159999954
+    },
+    {
+      "round": 4,
+      "state": "warm",
+      "host": "node",
+      "boot": 1045.9023750000015,
+      "fork": 106.87433299999987,
+      "sort": 1216.1559999999997,
+      "gzip": 222.66287499999999,
+      "apk": 61.34891599999992,
+      "jitCompiled": 162,
+      "jitFailed": 0
+    },
+    {
+      "round": 4,
+      "state": "warm",
+      "host": "go",
+      "boot": 402.50775000000067,
+      "apk": 64.656916,
+      "fork": 86.001417,
+      "gzip": 218.435208,
+      "jitCompiled": 165,
+      "jitFailed": 0,
+      "sort": 1054.292333
+    },
+    {
+      "round": 5,
+      "state": "cold",
+      "host": "go",
+      "boot": 408.73429100000067,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 70.55333299999984,
+      "installAndBoot": 479.2876240000005
+    },
+    {
+      "round": 5,
+      "state": "cold",
+      "host": "node",
+      "boot": 1116.473249999999,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 0,
+      "installAndBoot": 1116.473249999999
+    },
+    {
+      "round": 5,
+      "state": "warm",
+      "host": "go",
+      "boot": 404.8907919999983,
+      "apk": 64.355792,
+      "fork": 86.900833,
+      "gzip": 218.381917,
+      "jitCompiled": 167,
+      "jitFailed": 0,
+      "sort": 1046.445791
+    },
+    {
+      "round": 5,
+      "state": "warm",
+      "host": "node",
+      "boot": 1061.7167090000003,
+      "fork": 105.67154200000004,
+      "sort": 1250.482292,
+      "gzip": 221.42774999999983,
+      "apk": 70.07729199999994,
+      "jitCompiled": 162,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "cold",
+      "host": "node",
+      "boot": 1170.4437909999979,
+      "jitCompiled": 8,
+      "jitFailed": 0,
+      "install": 0,
+      "installAndBoot": 1170.4437909999979
+    },
+    {
+      "round": 6,
+      "state": "cold",
+      "host": "go",
+      "boot": 493.26158399999986,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 71.46604099999968,
+      "installAndBoot": 564.7276249999995
+    },
+    {
+      "round": 6,
+      "state": "warm",
+      "host": "node",
+      "boot": 1342.8325410000034,
+      "fork": 130.29220899999996,
+      "sort": 1424.5386250000001,
+      "gzip": 250.16012500000033,
+      "apk": 71.0500420000003,
+      "jitCompiled": 145,
+      "jitFailed": 0
+    },
+    {
+      "round": 6,
+      "state": "warm",
+      "host": "go",
+      "boot": 435.7417080000014,
+      "apk": 71.050583,
+      "fork": 95.566833,
+      "gzip": 225.603958,
+      "jitCompiled": 159,
+      "jitFailed": 0,
+      "sort": 1123.391
+    },
+    {
+      "round": 7,
+      "state": "cold",
+      "host": "go",
+      "boot": 468.7274999999936,
+      "jitCompiled": 9,
+      "jitFailed": 0,
+      "install": 65.4909589999952,
+      "installAndBoot": 534.2184589999888
+    },
+    {
+      "round": 7,
+      "state": "cold",
+      "host": "node",
+      "boot": 1180.747292,
+      "jitCompiled": 8,
+      "jitFailed": 0,
+      "install": 0,
+      "installAndBoot": 1180.747292
+    },
+    {
+      "round": 7,
+      "state": "warm",
+      "host": "go",
+      "boot": 433.56316700000025,
+      "apk": 70.976042,
+      "fork": 98.473792,
+      "gzip": 224.804458,
+      "jitCompiled": 160,
+      "jitFailed": 0,
+      "sort": 1139.873083
+    },
+    {
+      "round": 7,
+      "state": "warm",
+      "host": "node",
+      "boot": 1181.9644590000025,
+      "fork": 121.09891599999992,
+      "sort": 1269.002708,
+      "gzip": 245.6641669999999,
+      "apk": 74.06679200000008,
+      "jitCompiled": 141,
+      "jitFailed": 0
+    }
+  ],
+  "medians": {
+    "cold.boot": {
+      "goMs": 410.1363330000004,
+      "nodeMs": 1114.8179999999993,
+      "ratio": 0.3678953273090322
+    },
+    "cold.installAndBoot": {
+      "goMs": 492.32075000000077,
+      "nodeMs": 1114.8179999999993,
+      "ratio": 0.4416153578431646
+    },
+    "warm.boot": {
+      "goMs": 404.3979159999999,
+      "nodeMs": 1085.4425420000007,
+      "ratio": 0.3725650141322724
+    },
+    "warm.fork": {
+      "goMs": 86.900833,
+      "nodeMs": 105.82625000000007,
+      "ratio": 0.8211651929459841
+    },
+    "warm.sort": {
+      "goMs": 1060.568292,
+      "nodeMs": 1226.8038749999998,
+      "ratio": 0.8644970183192485
+    },
+    "warm.gzip": {
+      "goMs": 221.933083,
+      "nodeMs": 222.66287499999999,
+      "ratio": 0.9967224352061386
+    },
+    "warm.apk": {
+      "goMs": 64.656916,
+      "nodeMs": 65.42637500000001,
+      "ratio": 0.9882393148023253
+    }
+  },
+  "speedup": {
+    "geomean": 1.0935594594663538,
+    "ci95": [
+      1.0746391037004017,
+      1.1267131633303984
+    ]
+  }
+}

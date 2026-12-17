@@ -1,5 +1,7 @@
 # Linux arm64 实测
 
+本页保留原始版本的测量环境与数据。[内置 wazero 分支实测](wazero/README.md) 记录新版的对照结果。
+
 外层系统是 Apple M5 Pro 上由 Virtualization.framework 启动的 Alpine 3.25.0，使用 Linux 7.3.7-1-virt、3 个 vCPU、4 GiB RAM。基准采用 Go 1.27.3、Node.js v26.13.0 官方 linux-arm64 发行包和 glibc 2.41。内层是同一个 unkernel 内核与 Alpine 3.24.4 镜像，分配 1 个 vCPU、256 MiB RAM。每套基准交替运行 5 轮，逐项核对 guest 命令输出。
 
 在 Linux arm64 上，从本仓库目录执行以下命令即可复现。宿主需要 Go 1.27.3、Python 3.11、Node.js v26.13.0 及 npm。只有准备依赖时需要联网。
